@@ -36,7 +36,8 @@ skos:example a owl:AnnotationProperty .
         "Ontologia delle genealogie della mitologia greca. Le fonti antiche si contraddicono: ogni fonte è un named graph separato, e i vincoli di coerenza (un solo padre, una sola madre) valgono dentro una fonte, non tra fonti diverse."@it ;
     dcterms:title "MythoGraph"@en,
         "MythoGraph"@it ;
-    rdfs:comment "Modulo core. I vincoli per singola fonte stanno in <https://example.org/mythograph/ontology/constraints>, le regole SWRL in <https://example.org/mythograph/ontology/rules>."@it ;
+    rdfs:comment "Gli individui (personaggi, luoghi, opere) non sono scritti a mano: li produce la pipeline da Wikidata. In questo modulo ci sono solo i pochi individui citati dalle definizioni (TwelveOlympians, Nereids, Muse, Gorgon, Iliad, Odyssey, Typhon, Echidna)."@it,
+        "Modulo core. I vincoli per singola fonte stanno in <https://example.org/mythograph/ontology/constraints>, le regole SWRL in <https://example.org/mythograph/ontology/rules>."@it ;
     owl:versionIRI <https://example.org/mythograph/ontology/0.2.0> ;
     owl:versionInfo "0.2.0" .
 
@@ -155,6 +156,14 @@ myth:Muse a owl:Class ;
     skos:definition "One of the Muses, daughters of Zeus and Mnemosyne."@en,
         "Una delle Muse, figlie di Zeus e Mnemosine."@it .
 
+myth:MythicalPlace a owl:Class ;
+    rdfs:label "Mythical place"@en,
+        "Luogo mitico"@it ;
+    rdfs:subClassOf myth:Place ;
+    owl:disjointWith myth:RealPlace ;
+    skos:definition "A place that exists only in the story (Tartarus, Elysium...)."@en,
+        "Luogo che esiste solo nel racconto (Tartaro, Campi Elisi...)."@it .
+
 myth:Nereid a owl:Class ;
     rdfs:label "Nereid"@en,
         "Νηρηΐς"@grc,
@@ -194,17 +203,6 @@ myth:Primordial a owl:Class ;
     skos:definition "The first beings born at the origin of the cosmos (Chaos, Gaia, Uranus...)."@en,
         "Le prime entità nate all'origine del cosmo (Caos, Gea, Urano...)."@it .
 
-myth:RealPlace a owl:Class ;
-    rdfs:label "Real place"@en,
-        "Luogo reale"@it ;
-    owl:disjointWith myth:MythicalPlace ;
-    owl:equivalentClass [ a owl:Class ;
-            owl:intersectionOf ( myth:Place [ a owl:Restriction ;
-                        owl:onProperty geo1:lat ;
-                        owl:someValuesFrom xsd:decimal ] ) ] ;
-    skos:definition "A place with geographic coordinates."@en,
-        "Luogo con coordinate geografiche."@it .
-
 myth:Ruler a owl:Class ;
     rdfs:label "Ruler"@en,
         "ἄναξ"@grc,
@@ -221,6 +219,16 @@ myth:bornIn a owl:ObjectProperty ;
         "nato/a a"@it ;
     rdfs:domain myth:Character ;
     rdfs:range myth:Place .
+
+myth:hasChild a owl:AsymmetricProperty,
+        owl:IrreflexiveProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has child"@en,
+        "ha figlio/a"@it ;
+    rdfs:domain myth:Character ;
+    rdfs:range myth:Character ;
+    rdfs:subPropertyOf myth:hasDescendant ;
+    owl:inverseOf myth:hasParent .
 
 myth:hasGrandparent a owl:ObjectProperty ;
     rdfs:label "has grandparent"@en,
@@ -255,13 +263,16 @@ myth:writtenBy a owl:ObjectProperty ;
     rdfs:range myth:Author ;
     rdfs:subPropertyOf dcterms:creator .
 
-<https://example.org/mythograph/ontology/alignments> rdfs:label "MythoGraph - allineamenti"@it .
+<https://example.org/mythograph/ontology/alignments> rdfs:label "MythoGraph - allineamenti"@it ;
+    rdfs:comment "Allineamento a CIDOC CRM, FaBiO, FOAF e Dublin Core. Si usa subClassOf e non equivalentClass: ogni nostro luogo è un E53_Place, ma non ogni E53_Place è un luogo del mito."@it .
 
 <https://example.org/mythograph/ontology/constraints> rdfs:label "MythoGraph - vincoli per fonte"@it ;
-    rdfs:comment "Da importare solo quando si ragiona su una singola fonte."@it .
+    rdfs:comment "Da importare solo quando si ragiona su una singola fonte."@it,
+        "Vincoli che valgono dentro una sola fonte, cioè una versione del mito: un solo padre, una sola madre, al massimo due genitori, un immortale non viene ucciso. Wikidata nel suo insieme raccoglie tutte le versioni e li viola (Afrodite ha due padri; Asclepio è un dio ma Zeus lo uccide): per questo il modulo si applica solo ai grafi delle singole fonti. La build aggiunge a ogni fonte un owl:AllDifferent sui suoi personaggi."@it .
 
 <https://example.org/mythograph/ontology/rules> rdfs:label "MythoGraph - regole SWRL"@it ;
-    rdfs:comment "Regole SWRL: genitori dal genere, fratelli, zii, delitti in famiglia, matrimoni tra consanguinei."@it .
+    rdfs:comment "Le regole SWRL servono dove OWL non arriva: OWL non sa dire che chi è stato ucciso da x è anche un antenato di x, perché sono due proprietà diverse sugli stessi due individui. Protégé le mostra nella scheda SWRLTab e HermiT le applica; la build le traduce in SPARQL CONSTRUCT e le applica insieme alle regole RDFS e OWL, a punto fisso."@it,
+        "Regole SWRL: genitori dal genere, fratelli, zii, delitti in famiglia, matrimoni tra consanguinei."@it .
 
 dcterms:creator a owl:ObjectProperty ;
     rdfs:label "creator"@en .
@@ -292,13 +303,6 @@ geo1:lat a owl:DatatypeProperty ;
 foaf:Person a owl:Class ;
     rdfs:label "FOAF Person"@en .
 
-myth:MythicalPlace a owl:Class ;
-    rdfs:label "Mythical place"@en,
-        "Luogo mitico"@it ;
-    rdfs:subClassOf myth:Place ;
-    skos:definition "A place that exists only in the story (Tartarus, Elysium...)."@en,
-        "Luogo che esiste solo nel racconto (Tartaro, Campi Elisi...)."@it .
-
 myth:Oceanid a owl:Class ;
     rdfs:label "Oceanid"@en,
         "Ὠκεανίς"@grc,
@@ -317,6 +321,16 @@ myth:Parricide a owl:Class ;
                         owl:someValuesFrom myth:Character ] ) ] ;
     skos:definition "A character who killed one of their ancestors."@en,
         "Personaggio che ha ucciso un proprio antenato."@it .
+
+myth:RealPlace a owl:Class ;
+    rdfs:label "Real place"@en,
+        "Luogo reale"@it ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( myth:Place [ a owl:Restriction ;
+                        owl:onProperty geo1:lat ;
+                        owl:someValuesFrom xsd:decimal ] ) ] ;
+    skos:definition "A place with geographic coordinates."@en,
+        "Luogo con coordinate geografiche."@it .
 
 myth:RoyalTitle a owl:Class ;
     rdfs:label "Royal title"@en,
@@ -350,15 +364,6 @@ myth:hasAunt a owl:ObjectProperty ;
         "ha zia"@it ;
     rdfs:range myth:Female ;
     rdfs:subPropertyOf myth:hasParentSibling .
-
-myth:hasChild a owl:AsymmetricProperty,
-        owl:IrreflexiveProperty,
-        owl:ObjectProperty ;
-    rdfs:label "has child"@en,
-        "ha figlio/a"@it ;
-    rdfs:domain myth:Character ;
-    rdfs:range myth:Character ;
-    rdfs:subPropertyOf myth:hasDescendant .
 
 myth:hasUncle a owl:ObjectProperty ;
     rdfs:label "has uncle"@en,
@@ -468,7 +473,8 @@ myth:Immortal a owl:Class ;
     rdfs:label "Immortal"@en,
         "ἀθάνατος"@grc,
         "Immortale"@it ;
-    rdfs:comment "Dentro una fonte non può essere ucciso (modulo constraints)."@it ;
+    rdfs:comment "Dentro una fonte non può essere ucciso (modulo constraints)."@it,
+        "Vincolo per fonte: un immortale non può essere ucciso (killedBy max 0). Con la copertura del core (ogni personaggio è immortale o mortale) ne segue che chi è ucciso è mortale: ragionamento per casi, lo fa HermiT."@it ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:maxCardinality "0"^^xsd:nonNegativeInteger ;
             owl:onProperty myth:killedBy ],
@@ -548,6 +554,7 @@ myth:Monster a owl:Class ;
     rdfs:label "Monster"@en,
         "τέρας"@grc,
         "Mostro"@it ;
+    rdfs:comment "Assioma generale (GCI): le creature figlie di Tifone o di Echidna, padre e madre dei mostri nella Teogonia di Esiodo, sono mostri. Serve perché Wikidata classifica il Leone di Nemea e la Chimera come animali mitici, non come mostri: senza questa GCI Eracle e Teseo non risulterebbero eroi."@it ;
     rdfs:subClassOf myth:Creature ;
     skos:definition "A monstrous creature (dragons, gorgons, serpents...)."@en,
         "Creatura mostruosa (draghi, gorgoni, serpenti...)."@it .
@@ -562,14 +569,6 @@ myth:hasDescendant a owl:ObjectProperty,
 <urn:swrl:var#a> a swrl:Variable .
 
 <urn:swrl:var#u> a swrl:Variable .
-
-myth:Male a owl:Class ;
-    rdfs:label "Male"@en,
-        "Maschile"@it ;
-    rdfs:subClassOf myth:Character ;
-    owl:disjointWith myth:Female ;
-    skos:definition "A male character."@en,
-        "Personaggio di genere maschile."@it .
 
 myth:Title a owl:Class ;
     rdfs:label "Title"@en,
@@ -597,6 +596,7 @@ myth:hasSibling a owl:IrreflexiveProperty,
         owl:SymmetricProperty ;
     rdfs:label "has sibling"@en,
         "ha fratello/sorella"@it ;
+    rdfs:comment "Non è definita con una catena (hasParent o hasChild): ognuno risulterebbe fratello di se stesso. I fratelli li ricava la regola SWRL 'fratelli', che richiede differentFrom(?x, ?y)."@it ;
     rdfs:domain myth:Character ;
     rdfs:range myth:Character .
 
@@ -611,6 +611,7 @@ myth:hasSpouse a owl:IrreflexiveProperty,
 myth:marriedRelative a owl:ObjectProperty ;
     rdfs:label "married to a relative"@en,
         "sposato con un consanguineo"@it ;
+    rdfs:comment "Le sottoproprietà marriedSibling e marriedAncestor le ricavano le regole SWRL (nozze tra fratelli, nozze con un antenato)."@it ;
     rdfs:subPropertyOf myth:hasSpouse .
 
 myth:memberOf a owl:ObjectProperty ;
@@ -634,9 +635,17 @@ myth:LiteraryWork a owl:Class ;
     skos:definition "An ancient work telling the myths."@en,
         "Opera antica che racconta i miti."@it .
 
+myth:Male a owl:Class ;
+    rdfs:label "Male"@en,
+        "Maschile"@it ;
+    rdfs:subClassOf myth:Character ;
+    skos:definition "A male character."@en,
+        "Personaggio di genere maschile."@it .
+
 myth:killedRelative a owl:ObjectProperty ;
     rdfs:label "killed a relative"@en,
         "uccise un consanguineo"@it ;
+    rdfs:comment "Le sottoproprietà killedAncestor, killedDescendant, killedSibling e killedSpouse non vengono da Wikidata: le ricavano le regole SWRL, perché OWL non sa esprimere che chi è stato ucciso è anche un parente (due proprietà sugli stessi due individui)."@it ;
     rdfs:subPropertyOf myth:killed .
 
 myth:Group a owl:Class ;
@@ -661,19 +670,21 @@ myth:Deity a owl:Class ;
     skos:definition "A divine, immortal being."@en,
         "Essere divino e immortale."@it .
 
-<urn:swrl:var#p> a swrl:Variable .
-
 myth:Female a owl:Class ;
     rdfs:label "Female"@en,
         "Femminile"@it ;
     rdfs:subClassOf myth:Character ;
+    owl:disjointWith myth:Male ;
     skos:definition "A female character."@en,
         "Personaggio di genere femminile."@it .
+
+<urn:swrl:var#p> a swrl:Variable .
 
 myth:Mortal a owl:Class ;
     rdfs:label "Mortal"@en,
         "θνητός"@grc,
         "Mortale"@it ;
+    rdfs:comment "Assioma generale (GCI): chi ha padre mortale e madre mortale è mortale. Non c'è l'inverso (figlio di due dei è un dio) perché il mito stesso lo smentisce: Narciso è figlio di un dio fluviale e di una ninfa, ma è mortale."@it ;
     rdfs:subClassOf myth:Character ;
     skos:definition "A character who is bound to die."@en,
         "Personaggio destinato a morire."@it .
@@ -693,7 +704,6 @@ myth:hasParent a owl:AsymmetricProperty,
     rdfs:domain myth:Character ;
     rdfs:range myth:Character ;
     rdfs:subPropertyOf myth:hasAncestor ;
-    owl:inverseOf myth:hasChild ;
     skos:definition "Father or mother."@en,
         "Padre o madre."@it .
 
@@ -704,6 +714,8 @@ myth:hasParent a owl:AsymmetricProperty,
 myth:Character a owl:Class ;
     rdfs:label "Character"@en,
         "Personaggio"@it ;
+    rdfs:comment "Allineato a crm:E28_Conceptual_Object e non a crm:E21_Person: un personaggio mitico non è una persona storica ma un oggetto concettuale trasmesso dalla tradizione. Gli autori antichi invece sono persone (Author ⊑ crm:E21_Person, foaf:Person)."@it,
+        "Assioma di copertura: ogni personaggio è immortale o mortale (SubClassOf Immortal or Mortal). Insieme alla disgiunzione forma una partizione, e permette il ragionamento per casi: con il vincolo Immortal SubClassOf killedBy max 0 (modulo constraints), chi è ucciso risulta mortale. Lo fa HermiT, non OWL RL."@it ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:maxCardinality "2"^^xsd:nonNegativeInteger ;
             owl:onProperty myth:hasParent ],
@@ -716,6 +728,266 @@ myth:Character a owl:Class ;
 [] a owl:AllDifferent ;
     owl:distinctMembers ( res:Doris res:Eos res:Thetis ) .
 
+[] a swrl:Imp ;
+    rdfs:label "zia"@it ;
+    rdfs:comment "A parent's sister is an aunt."@en,
+        "La sorella di un genitore è la zia."@it ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#a> ;
+                    swrl:propertyPredicate myth:hasParentSibling ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:ClassAtom ;
+                            swrl:argument1 <urn:swrl:var#a> ;
+                            swrl:classPredicate myth:Female ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#a> ;
+                    swrl:propertyPredicate myth:hasAunt ] ;
+            rdf:rest () ] ;
+    myth:swrlText "hasParentSibling(?x,?a) ^ Female(?a) -> hasAunt(?x,?a)" .
+
+[] a swrl:Imp ;
+    rdfs:label "zio"@it ;
+    rdfs:comment "A parent's brother is an uncle."@en,
+        "Il fratello di un genitore è lo zio."@it ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#u> ;
+                    swrl:propertyPredicate myth:hasParentSibling ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:ClassAtom ;
+                            swrl:argument1 <urn:swrl:var#u> ;
+                            swrl:classPredicate myth:Male ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#u> ;
+                    swrl:propertyPredicate myth:hasUncle ] ;
+            rdf:rest () ] ;
+    myth:swrlText "hasParentSibling(?x,?u) ^ Male(?u) -> hasUncle(?x,?u)" .
+
+[] a swrl:Imp ;
+    rdfs:label "nozze con un antenato"@it ;
+    rdfs:comment "A spouse who is also an ancestor."@en,
+        "Coniuge che è anche un antenato."@it ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:hasSpouse ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 <urn:swrl:var#x> ;
+                            swrl:argument2 <urn:swrl:var#y> ;
+                            swrl:propertyPredicate myth:hasAncestor ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:marriedAncestor ] ;
+            rdf:rest () ] ;
+    myth:swrlText "hasSpouse(?x,?y) ^ hasAncestor(?x,?y) -> marriedAncestor(?x,?y)" .
+
+[] a swrl:Imp ;
+    rdfs:label "parricidio"@it ;
+    rdfs:comment "Killing one's ancestor is parricide."@en,
+        "Chi uccide un proprio antenato commette parricidio."@it ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:killed ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 <urn:swrl:var#x> ;
+                            swrl:argument2 <urn:swrl:var#y> ;
+                            swrl:propertyPredicate myth:hasAncestor ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:killedAncestor ] ;
+            rdf:rest () ] ;
+    myth:swrlText "killed(?x,?y) ^ hasAncestor(?x,?y) -> killedAncestor(?x,?y)" .
+
+[] a swrl:Imp ;
+    rdfs:label "figlicidio"@it ;
+    rdfs:comment "Killing one's descendant."@en,
+        "Chi uccide un proprio discendente."@it ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:killed ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 <urn:swrl:var#x> ;
+                            swrl:argument2 <urn:swrl:var#y> ;
+                            swrl:propertyPredicate myth:hasDescendant ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:killedDescendant ] ;
+            rdf:rest () ] ;
+    myth:swrlText "killed(?x,?y) ^ hasDescendant(?x,?y) -> killedDescendant(?x,?y)" .
+
+[] a swrl:Imp ;
+    rdfs:label "fratelli"@it ;
+    rdfs:comment "Two different characters sharing a parent are siblings."@en,
+        "Due personaggi diversi con un genitore in comune sono fratelli."@it ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#p> ;
+                    swrl:propertyPredicate myth:hasParent ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 <urn:swrl:var#y> ;
+                            swrl:argument2 <urn:swrl:var#p> ;
+                            swrl:propertyPredicate myth:hasParent ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                            rdf:first [ a swrl:DifferentIndividualsAtom ;
+                                    swrl:argument1 <urn:swrl:var#x> ;
+                                    swrl:argument2 <urn:swrl:var#y> ] ;
+                            rdf:rest () ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:hasSibling ] ;
+            rdf:rest () ] ;
+    myth:swrlText "hasParent(?x,?p) ^ hasParent(?y,?p) ^ differentFrom(?x,?y) -> hasSibling(?x,?y)" .
+
+[] a swrl:Imp ;
+    rdfs:label "nozze tra fratelli"@it ;
+    rdfs:comment "Spouses who are also siblings."@en,
+        "Coniugi che sono anche fratelli."@it ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:hasSpouse ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 <urn:swrl:var#x> ;
+                            swrl:argument2 <urn:swrl:var#y> ;
+                            swrl:propertyPredicate myth:hasSibling ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:marriedSibling ] ;
+            rdf:rest () ] ;
+    myth:swrlText "hasSpouse(?x,?y) ^ hasSibling(?x,?y) -> marriedSibling(?x,?y)" .
+
+[] a swrl:Imp ;
+    rdfs:label "fratricidio"@it ;
+    rdfs:comment "Killing one's sibling."@en,
+        "Chi uccide un fratello o una sorella."@it ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:killed ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 <urn:swrl:var#x> ;
+                            swrl:argument2 <urn:swrl:var#y> ;
+                            swrl:propertyPredicate myth:hasSibling ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:killedSibling ] ;
+            rdf:rest () ] ;
+    myth:swrlText "killed(?x,?y) ^ hasSibling(?x,?y) -> killedSibling(?x,?y)" .
+
+[] a swrl:Imp ;
+    rdfs:label "uxoricidio"@it ;
+    rdfs:comment "Killing one's spouse."@en,
+        "Chi uccide il proprio coniuge."@it ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:killed ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 <urn:swrl:var#x> ;
+                            swrl:argument2 <urn:swrl:var#y> ;
+                            swrl:propertyPredicate myth:hasSpouse ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#y> ;
+                    swrl:propertyPredicate myth:killedSpouse ] ;
+            rdf:rest () ] ;
+    myth:swrlText "killed(?x,?y) ^ hasSpouse(?x,?y) -> killedSpouse(?x,?y)" .
+
+[] a swrl:Imp ;
+    rdfs:label "madre"@it ;
+    rdfs:comment "A female parent is the mother."@en,
+        "Un genitore femmina è la madre."@it ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#p> ;
+                    swrl:propertyPredicate myth:hasParent ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:ClassAtom ;
+                            swrl:argument1 <urn:swrl:var#p> ;
+                            swrl:classPredicate myth:Female ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#p> ;
+                    swrl:propertyPredicate myth:hasMother ] ;
+            rdf:rest () ] ;
+    myth:swrlText "hasParent(?x,?p) ^ Female(?p) -> hasMother(?x,?p)" .
+
+[] a swrl:Imp ;
+    rdfs:label "padre"@it ;
+    rdfs:comment "A male parent is the father."@en,
+        "Un genitore maschio è il padre."@it ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#p> ;
+                    swrl:propertyPredicate myth:hasParent ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:ClassAtom ;
+                            swrl:argument1 <urn:swrl:var#p> ;
+                            swrl:classPredicate myth:Male ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 <urn:swrl:var#x> ;
+                    swrl:argument2 <urn:swrl:var#p> ;
+                    swrl:propertyPredicate myth:hasFather ] ;
+            rdf:rest () ] ;
+    myth:swrlText "hasParent(?x,?p) ^ Male(?p) -> hasFather(?x,?p)" .
+
+[] a owl:Class ;
+    rdfs:subClassOf myth:Monster ;
+    owl:intersectionOf ( myth:Creature [ a owl:Restriction ;
+                owl:onProperty myth:hasParent ;
+                owl:someValuesFrom [ a owl:Class ;
+                        owl:oneOf ( res:Echidna res:Typhon ) ] ] ) .
+
 [] a owl:Class ;
     rdfs:subClassOf myth:Mortal ;
     owl:intersectionOf ( [ a owl:Restriction ;
@@ -724,198 +996,6 @@ myth:Character a owl:Class ;
                 owl:onProperty myth:hasMother ;
                 owl:someValuesFrom myth:Mortal ] ) .
 
-[] a owl:Class ;
-    rdfs:subClassOf myth:Monster ;
-    owl:intersectionOf ( myth:Creature [ a owl:Restriction ;
-                owl:onProperty myth:hasParent ;
-                owl:someValuesFrom [ a owl:Class ;
-                        owl:oneOf ( res:Typhon res:Echidna ) ] ] ) .
-
 [] a owl:AllDisjointClasses ;
-    owl:members ( myth:Character myth:Group myth:Place myth:Title myth:MannerOfDeath myth:LiteraryWork myth:Author ) .
-
-[] a swrl:Imp ;
-    rdfs:label "padre"@it ;
-    rdfs:comment "A male parent is the father."@en,
-        "Un genitore maschio è il padre."@it ;
-    swrl:body ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#p> ;
-                swrl:propertyPredicate myth:hasParent ] [ a swrl:ClassAtom ;
-                swrl:argument1 <urn:swrl:var#p> ;
-                swrl:classPredicate myth:Male ] ) ;
-    swrl:head ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#p> ;
-                swrl:propertyPredicate myth:hasFather ] ) ;
-    myth:swrlText "hasParent(?x,?p) ^ Male(?p) -> hasFather(?x,?p)" .
-
-[] a swrl:Imp ;
-    rdfs:label "fratelli"@it ;
-    rdfs:comment "Two different characters sharing a parent are siblings."@en,
-        "Due personaggi diversi con un genitore in comune sono fratelli."@it ;
-    swrl:body ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#p> ;
-                swrl:propertyPredicate myth:hasParent ] [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#y> ;
-                swrl:argument2 <urn:swrl:var#p> ;
-                swrl:propertyPredicate myth:hasParent ] [ a swrl:DifferentIndividualsAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ] ) ;
-    swrl:head ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:hasSibling ] ) ;
-    myth:swrlText "hasParent(?x,?p) ^ hasParent(?y,?p) ^ differentFrom(?x,?y) -> hasSibling(?x,?y)" .
-
-[] a swrl:Imp ;
-    rdfs:label "zio"@it ;
-    rdfs:comment "A parent's brother is an uncle."@en,
-        "Il fratello di un genitore è lo zio."@it ;
-    swrl:body ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#u> ;
-                swrl:propertyPredicate myth:hasParentSibling ] [ a swrl:ClassAtom ;
-                swrl:argument1 <urn:swrl:var#u> ;
-                swrl:classPredicate myth:Male ] ) ;
-    swrl:head ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#u> ;
-                swrl:propertyPredicate myth:hasUncle ] ) ;
-    myth:swrlText "hasParentSibling(?x,?u) ^ Male(?u) -> hasUncle(?x,?u)" .
-
-[] a swrl:Imp ;
-    rdfs:label "zia"@it ;
-    rdfs:comment "A parent's sister is an aunt."@en,
-        "La sorella di un genitore è la zia."@it ;
-    swrl:body ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#a> ;
-                swrl:propertyPredicate myth:hasParentSibling ] [ a swrl:ClassAtom ;
-                swrl:argument1 <urn:swrl:var#a> ;
-                swrl:classPredicate myth:Female ] ) ;
-    swrl:head ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#a> ;
-                swrl:propertyPredicate myth:hasAunt ] ) ;
-    myth:swrlText "hasParentSibling(?x,?a) ^ Female(?a) -> hasAunt(?x,?a)" .
-
-[] a swrl:Imp ;
-    rdfs:label "parricidio"@it ;
-    rdfs:comment "Killing one's ancestor is parricide."@en,
-        "Chi uccide un proprio antenato commette parricidio."@it ;
-    swrl:body ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:killed ] [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:hasAncestor ] ) ;
-    swrl:head ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:killedAncestor ] ) ;
-    myth:swrlText "killed(?x,?y) ^ hasAncestor(?x,?y) -> killedAncestor(?x,?y)" .
-
-[] a swrl:Imp ;
-    rdfs:label "figlicidio"@it ;
-    rdfs:comment "Killing one's descendant."@en,
-        "Chi uccide un proprio discendente."@it ;
-    swrl:body ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:killed ] [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:hasDescendant ] ) ;
-    swrl:head ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:killedDescendant ] ) ;
-    myth:swrlText "killed(?x,?y) ^ hasDescendant(?x,?y) -> killedDescendant(?x,?y)" .
-
-[] a swrl:Imp ;
-    rdfs:label "fratricidio"@it ;
-    rdfs:comment "Killing one's sibling."@en,
-        "Chi uccide un fratello o una sorella."@it ;
-    swrl:body ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:killed ] [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:hasSibling ] ) ;
-    swrl:head ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:killedSibling ] ) ;
-    myth:swrlText "killed(?x,?y) ^ hasSibling(?x,?y) -> killedSibling(?x,?y)" .
-
-[] a swrl:Imp ;
-    rdfs:label "uxoricidio"@it ;
-    rdfs:comment "Killing one's spouse."@en,
-        "Chi uccide il proprio coniuge."@it ;
-    swrl:body ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:killed ] [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:hasSpouse ] ) ;
-    swrl:head ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:killedSpouse ] ) ;
-    myth:swrlText "killed(?x,?y) ^ hasSpouse(?x,?y) -> killedSpouse(?x,?y)" .
-
-[] a swrl:Imp ;
-    rdfs:label "nozze tra fratelli"@it ;
-    rdfs:comment "Spouses who are also siblings."@en,
-        "Coniugi che sono anche fratelli."@it ;
-    swrl:body ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:hasSpouse ] [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:hasSibling ] ) ;
-    swrl:head ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:marriedSibling ] ) ;
-    myth:swrlText "hasSpouse(?x,?y) ^ hasSibling(?x,?y) -> marriedSibling(?x,?y)" .
-
-[] a swrl:Imp ;
-    rdfs:label "nozze con un antenato"@it ;
-    rdfs:comment "A spouse who is also an ancestor."@en,
-        "Coniuge che è anche un antenato."@it ;
-    swrl:body ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:hasSpouse ] [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:hasAncestor ] ) ;
-    swrl:head ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#y> ;
-                swrl:propertyPredicate myth:marriedAncestor ] ) ;
-    myth:swrlText "hasSpouse(?x,?y) ^ hasAncestor(?x,?y) -> marriedAncestor(?x,?y)" .
-
-[] a swrl:Imp ;
-    rdfs:label "madre"@it ;
-    rdfs:comment "A female parent is the mother."@en,
-        "Un genitore femmina è la madre."@it ;
-    swrl:body ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#p> ;
-                swrl:propertyPredicate myth:hasParent ] [ a swrl:ClassAtom ;
-                swrl:argument1 <urn:swrl:var#p> ;
-                swrl:classPredicate myth:Female ] ) ;
-    swrl:head ( [ a swrl:IndividualPropertyAtom ;
-                swrl:argument1 <urn:swrl:var#x> ;
-                swrl:argument2 <urn:swrl:var#p> ;
-                swrl:propertyPredicate myth:hasMother ] ) ;
-    myth:swrlText "hasParent(?x,?p) ^ Female(?p) -> hasMother(?x,?p)" .
+    owl:members ( myth:Author myth:Character myth:Group myth:LiteraryWork myth:MannerOfDeath myth:Place myth:Title ) .
 
