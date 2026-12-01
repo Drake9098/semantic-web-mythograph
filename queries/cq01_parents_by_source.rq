@@ -1,5 +1,4 @@
 # CQ1 - Chi sono i genitori di un personaggio secondo ciascuna fonte?
-# Una riga per fonte: le versioni si leggono una accanto all'altra.
 PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX owl:  <http://www.w3.org/2002/07/owl#>

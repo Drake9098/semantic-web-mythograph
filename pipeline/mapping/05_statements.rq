@@ -1,8 +1,5 @@
 # graph: per source
-# Affermazioni: proprietà di Wikidata -> proprietà di MythoGraph (tables/properties.ttl).
-# Eseguita una volta per named graph, con ?graph già fissato:
-#  - g:wikidata riceve tutte le affermazioni (tutte le versioni del mito);
-#  - g:hesiod, g:homer, ... solo quelle che citano un'opera dell'autore.
+# Affermazioni, una volta per grafo: g:wikidata le prende tutte, le fonti solo quelle che le citano
 CONSTRUCT { ?s ?property ?o . }
 WHERE {
   ?item map:inScope true ;
@@ -16,8 +13,7 @@ WHERE {
   FILTER(?rank != wikibase:DeprecatedRank)
   ?value map:key ?valueKey .
   FILTER NOT EXISTS { ?value map:ignore true }
-  # parentele e uccisioni: l'altro personaggio deve essere nel grafo;
-  # luoghi, gruppi, titoli, opere: non devono essere personaggi
+  # parentele: l'altro deve essere un personaggio scelto
   FILTER(IF(EXISTS { ?wdprop map:kinship true },
             EXISTS { ?value map:inScope true },
             NOT EXISTS { ?value map:extracted true }))

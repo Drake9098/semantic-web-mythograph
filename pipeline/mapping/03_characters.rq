@@ -1,5 +1,5 @@
 # graph: shared
-# Personaggi: IRI leggibile (res:Zeus), nomi in più lingue, tipo myth:Character.
+# Personaggi: IRI, nomi, myth:Character
 CONSTRUCT {
   ?r a myth:Character ;
      rdfs:label ?label .

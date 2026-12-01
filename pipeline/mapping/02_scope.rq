@@ -1,7 +1,5 @@
 # graph: work
-# Quali personaggi entrano nel grafo, primo passo: i protagonisti dei cicli
-# (tables/cycles.ttl) e chi è legato a loro da genitori, coniugi, uccisioni
-# o figli noti (almeno 40 voci di Wikipedia: Eracle ha decine di figli minori).
+# Protagonisti dei cicli e personaggi legati a loro (figli solo se noti: almeno 40 voci)
 CONSTRUCT { ?seed map:inScope true . ?x map:inScope true . }
 WHERE {
   ?seed map:seed true ;

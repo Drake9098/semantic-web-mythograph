@@ -1,5 +1,4 @@
-# Passo 3: nomi in italiano, inglese, greco e latino, numero di voci Wikipedia,
-# voce inglese di Wikipedia (serve per il collegamento a DBpedia).
+# Nomi (it, en, el, grc, la), numero di voci Wikipedia, voce inglese
 SELECT ?item ?label ?lang ?sitelinks ?article WHERE {
   VALUES ?item { {{ITEMS}} }
   OPTIONAL { ?item rdfs:label ?label .

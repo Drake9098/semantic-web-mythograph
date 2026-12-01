@@ -44,7 +44,7 @@ class Store:
         self.ds.parse(path, format="trig")
         self.cqs = load_cqs()
 
-    # ------------------------------------------------------------------ fonti
+    # fonti
     @cached_property
     def sources(self) -> list[str]:
         meta = self.ds.graph(GRAPH["meta"])
@@ -54,7 +54,7 @@ class Store:
     def graph(self, name: str):
         return self.ds.graph(GRAPH[name])
 
-    # -------------------------------------------------------------- etichette
+    # etichette
     @cached_property
     def _labels(self) -> dict[URIRef, dict[str, str]]:
         labels: dict[URIRef, dict[str, str]] = {}
@@ -79,7 +79,7 @@ class Store:
     def all_labels(self, node) -> dict[str, str]:
         return dict(self._labels.get(node, {}))
 
-    # ------------------------------------------------------------------ query
+    # query
     def query(self, sparql: str, bindings: dict | None = None):
         return self.ds.query(sparql, initBindings=bindings or {})
 

@@ -1,7 +1,4 @@
-# I cicli mitici scelti e i loro protagonisti: da qui parte la selezione dei personaggi
-# (mapping/02_scope.rq). Ogni protagonista porta con sé genitori, coniugi, figli noti,
-# chi ha ucciso e chi lo ha ucciso; poi si risale agli antenati (02b_ancestors.rq).
-# Ogni ciclo è qui per le deduzioni che permette.
+# Cicli mitici e protagonisti da cui parte la selezione
 
 @prefix map:  <https://example.org/mythograph/pipeline#> .
 @prefix wd:   <http://www.wikidata.org/entity/> .

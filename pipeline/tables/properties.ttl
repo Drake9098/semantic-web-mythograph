@@ -1,6 +1,4 @@
-# Tabella di corrispondenza: proprietà di Wikidata -> proprietà di MythoGraph.
-# map:typing   = il valore è una classe (P31): si traduce con tables/classes.ttl
-# map:kinship  = il valore deve essere un altro personaggio scaricato
+# Proprietà di Wikidata -> proprietà MythoGraph
 
 @prefix map:  <https://example.org/mythograph/pipeline#> .
 @prefix myth: <https://example.org/mythograph/ontology#> .

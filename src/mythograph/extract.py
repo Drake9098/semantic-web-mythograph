@@ -1,9 +1,4 @@
-"""Pipeline, passo 1: estrazione da Wikidata (python -m mythograph.extract [--refresh]).
-
-Esegue le query SELECT di pipeline/extract/ sull'endpoint pubblico di Wikidata
-e salva le risposte JSON in data/raw/. Le query lunghe vanno a blocchi.
-Se i file esistono già non riscarica nulla: la build resta riproducibile offline.
-"""
+"""Passo 1: query SELECT su Wikidata, risposte in data/raw/ (--refresh per riscaricare)."""
 from __future__ import annotations
 
 import json
@@ -42,7 +37,7 @@ def sparql(query: str) -> list[dict]:
         try:
             res = http_json(ENDPOINT, {"query": query, "format": "json"})
             return [{k: v["value"] for k, v in b.items()} for b in res["results"]["bindings"]]
-        except Exception as exc:  # 429/502/timeout: riprova con calma
+        except Exception as exc:  # 429/502/timeout: riprova
             wait = 5 * (attempt + 1)
             print(f"   errore ({exc}), riprovo tra {wait}s")
             time.sleep(wait)
@@ -70,7 +65,7 @@ def batched(name: str, ids: list[str], **extra: str) -> list[dict]:
         chunk = ids[i:i + BATCH]
         rows += sparql(q.replace("{{ITEMS}}", values(chunk)))
         print(f"   {name}: {min(i + BATCH, len(ids))}/{len(ids)}")
-        time.sleep(1)                       # rispetto per il servizio pubblico
+        time.sleep(1)                       # pausa tra i blocchi
     return rows
 
 

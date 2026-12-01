@@ -1,6 +1,4 @@
-# Passo 2: le affermazioni sui personaggi, nel modello completo di Wikidata:
-# valore, rango (preferred/normal/deprecated) e opera citata come fonte (P248).
-# {{ITEMS}}: un blocco di personaggi; {{PROPS}}: le proprietà di tables/properties.ttl
+# Affermazioni sui personaggi con rango e opera citata (P248). {{ITEMS}}: un blocco di personaggi
 SELECT ?item ?prop ?st ?value ?rank ?work WHERE {
   VALUES ?item { {{ITEMS}} }
   VALUES ?prop { {{PROPS}} }

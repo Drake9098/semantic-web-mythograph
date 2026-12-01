@@ -1,6 +1,4 @@
 # CQ2 - Quali parentele sono contestate?
-# Due casi: due fonti antiche danno padri (o madri) diversi; oppure Wikidata
-# raccoglie più versioni per lo stesso personaggio.
 PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX owl:  <http://www.w3.org/2002/07/owl#>

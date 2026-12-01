@@ -69,7 +69,7 @@ def canonical(node):
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
-# ----------------------------------------------------------------- helpers
+# helpers
 def local(node) -> str:
     return re.split(r"[#/]", str(node))[-1]
 
@@ -131,7 +131,7 @@ def conflicts() -> list[dict]:
     return out
 
 
-# --------------------------------------------------------------------- API
+# API
 @app.get("/")
 def index():
     return FileResponse(STATIC / "index.html")
@@ -197,7 +197,7 @@ def graph(source: str = "all", inferred: bool = True, events: bool = False, plac
                 for s, p, o in store.graph(f"inferred/{src}/{lvl}"):
                     add(s, p, o, src, lvl)
 
-    # Archi genitore: se esiste hasFather/hasMother non disegnare anche hasParent.
+    # niente hasParent se c'è già hasFather/hasMother
     specific = {(e["source"], e["target"], e["graph"]) for e in edges.values() if e["prop"] in ("hasFather", "hasMother")}
     edge_list = [e for e in edges.values()
                  if not (e["prop"] == "hasParent" and (e["source"], e["target"], e["graph"]) in specific)]
@@ -245,7 +245,7 @@ def entity(ident: str, source: str = "all"):
         for lvl in LEVELS:
             all_facts += facts(f"inferred/{src}/{lvl}", lvl, src)
 
-    # Attestazioni reificate che riguardano l'entità.
+    # attestazioni dell'entità
     attest = []
     for src in srcs:
         g = store.graph(src)
@@ -377,7 +377,7 @@ def places(source: str = "all"):
                                                    "lat": lat, "long": lon, "events": []})
             entry["events"].append({"id": local(event), "label": store.label(event), "source": src,
                                     "place": store.label(place), "approx": anchor != place})
-    # anche i luoghi reali senza eventi, per mostrare la geografia del dataset
+    # anche i luoghi senza eventi
     for place in set(store.graph("shared").subjects(GEO.lat, None)):
         found = _coords(place)
         if found and found[2] == place and local(place) not in out:

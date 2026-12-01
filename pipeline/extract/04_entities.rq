@@ -1,5 +1,4 @@
-# Passo 4: le altre entità citate (luoghi, gruppi, titoli, opere, autori):
-# classe, coordinate, giurisdizione di un titolo (P1001), autore (P50), nascita (P569).
+# Luoghi, gruppi, titoli, opere citati: classe, coordinate, giurisdizione, autore
 SELECT ?item ?class ?coord ?jurisdiction ?author ?born WHERE {
   VALUES ?item { {{ITEMS}} }
   OPTIONAL { ?item wdt:P31 ?class . }

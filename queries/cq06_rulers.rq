@@ -1,5 +1,4 @@
 # CQ6 - Chi ha regnato su un luogo? (default: Micene)
-# rulesOver non è mai scritto: catena holdsTitle + titleOver ("re di Micene" -> Micene).
 PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX owl:  <http://www.w3.org/2002/07/owl#>

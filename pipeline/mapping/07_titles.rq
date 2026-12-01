@@ -1,5 +1,5 @@
 # graph: shared
-# Titoli: il luogo su cui danno potere (P1001) e quali sono regali (re, regina...).
+# Titoli: su quale luogo e quali sono regali
 CONSTRUCT {
   ?t a ?royal ;
      myth:titleOver ?place .

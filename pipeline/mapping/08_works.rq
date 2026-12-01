@@ -1,5 +1,5 @@
 # graph: shared
-# Le opere antiche citate come fonti, con il loro autore.
+# Opere antiche e autori
 CONSTRUCT {
   ?w a myth:LiteraryWork ;
      rdfs:label ?wlabel ;

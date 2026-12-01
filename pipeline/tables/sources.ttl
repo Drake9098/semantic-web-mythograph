@@ -1,7 +1,4 @@
-# Le fonti antiche: ogni autore diventa un named graph.
-# Le affermazioni di Wikidata che citano (P248 "stated in") un'opera di questi
-# autori finiscono nel grafo dell'autore. Tutte le affermazioni, citate o no,
-# finiscono in g:wikidata.
+# Autore antico -> named graph
 
 @prefix map:  <https://example.org/mythograph/pipeline#> .
 @prefix g:    <https://example.org/mythograph/graph/> .

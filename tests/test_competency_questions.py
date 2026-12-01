@@ -1,8 +1,4 @@
-"""Le competency question restituiscono le risposte attese; la pipeline è coerente.
-
-I test leggono data/generated/mythograph.trig. Se manca lo ricostruiscono (la build
-completa richiede qualche minuto): per forzarla, MYTHOGRAPH_REBUILD=1.
-"""
+"""Test delle CQ su data/generated/mythograph.trig (MYTHOGRAPH_REBUILD=1 rifà la build)."""
 import os
 
 import pytest
@@ -32,7 +28,7 @@ def view(store, name):
     return store.graph(f"view/{name}")
 
 
-# ------------------------------------------------------------ pipeline
+# pipeline
 
 def test_no_handwritten_facts():
     """I fatti vengono tutti dalla pipeline: non esistono più file di fonti scritti a mano."""
@@ -59,7 +55,7 @@ def test_naive_merge_is_inconsistent(store):
     assert meta.value(GRAPH["merged-naive"], MYTH.consistentOWLRL) == Literal(False)
 
 
-# --------------------------------------------------------- competency questions
+# competency questions
 
 def test_cq1_aphrodite_has_two_fathers_in_wikidata(store):
     fathers = {r[2] for r in rows(store, 1) if r[0] == GRAPH.wikidata and r[1] == MYTH.hasFather}
@@ -110,8 +106,8 @@ def test_cq10_heroes_killed_monsters(store):
     heroes = rows(store, 10)
     assert (RES.Perseus, RES.Medusa) in heroes
     assert (RES.Theseus, RES.Minotaur) in heroes          # ibrido uomo-animale -> mostro
-    v = view(store, "wikidata")                           # la Chimera è figlia di Tifone ed Echidna:
-    assert (RES.Chimera, RDF.type, MYTH.Monster) in v     # mostro per la GCI, non per Wikidata
+    v = view(store, "wikidata")                           # figlia di Tifone ed Echidna:
+    assert (RES.Chimera, RDF.type, MYTH.Monster) in v     # mostro per la GCI
 
 
 def test_creatures_are_not_humans(store):

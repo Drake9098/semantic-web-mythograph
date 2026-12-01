@@ -1,6 +1,5 @@
 # graph: shared
-# Luoghi, gruppi, titoli, opere citati dai personaggi: nome e, per i luoghi, coordinate.
-# Il tipo (Place, Group, Title...) non lo scrivo: lo deduce il range della proprietà.
+# Nomi e coordinate di luoghi, gruppi, titoli, opere
 CONSTRUCT {
   ?e rdfs:label ?label ;
      geo:lat ?lat ;

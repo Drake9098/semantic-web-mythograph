@@ -1,8 +1,4 @@
-"""Ragionamento: regole CONSTRUCT (più le SWRL tradotte), poi owlrl (OWL 2 RL).
-
-Ogni livello restituisce solo le triple nuove, così si sa chi ha dedotto cosa.
-Il ragionamento OWL 2 DL (HermiT) si fa in Protégé, sui file di exports/.
-"""
+"""Ragionamento: regole CONSTRUCT (con le SWRL tradotte), poi owlrl."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -33,7 +29,7 @@ def keep_triple(s, p, o) -> bool:
     return str(p).startswith((str(MYTH), *EXTERNAL_NS))
 
 
-# --- livello 1: regole CONSTRUCT
+# livello 1: regole CONSTRUCT
 def load_rules() -> list[tuple[str, str]]:
     return [(f.stem, f.read_text(encoding="utf-8")) for f in sorted(RULES_DIR.glob("*.rq"))]
 
@@ -42,10 +38,7 @@ SWRL = Namespace("http://www.w3.org/2003/11/swrl#")
 
 
 def swrl_to_sparql(tbox: Graph) -> list[tuple[str, str]]:
-    """Traduce le regole SWRL dell'ontologia in CONSTRUCT: corpo -> WHERE, testa -> template.
-
-    differentFrom diventa FILTER(?x != ?y): qui vale l'ipotesi dei nomi unici.
-    """
+    """Regole SWRL -> CONSTRUCT; differentFrom diventa FILTER(?x != ?y)."""
     def var(node) -> str:
         return "?" + str(node).rsplit("#", 1)[-1]
 
@@ -92,7 +85,7 @@ def apply_rules(graph: Graph, max_rounds: int = 20) -> Graph:
     return new
 
 
-# --- livello 2: OWL RL
+# livello 2: OWL RL
 @dataclass
 class RLResult:
     inferred: Graph
@@ -106,7 +99,7 @@ def apply_owlrl(graph: Graph) -> RLResult:
     work = Graph()
     work += graph
     owlrl.DeductiveClosure(owlrl.OWLRL_Semantics, axiomatic_triples=False, datatype_axioms=False).expand(work)
-    # owlrl scrive le violazioni come  [] a err:ErrorMessage ; err:error "..."
+    # violazioni: [] a err:ErrorMessage
     err = URIRef("http://www.daml.org/2002/03/agents/agent-ont#error")
     errors = [str(o) for o in work.objects(None, err)]
     nothing = [s for s in work.subjects(RDF.type, OWL.Nothing) if s != OWL.Nothing]

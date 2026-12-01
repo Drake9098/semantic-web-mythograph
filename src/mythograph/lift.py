@@ -1,10 +1,4 @@
-"""Pipeline, passo 2: lifting (python -m mythograph.lift).
-
-Trasforma i JSON di data/raw/ in RDF *nel modello di Wikidata*, senza
-interpretare niente: wdt:, p:/ps: per le affermazioni con rango e fonte (prov:),
-rdfs:label. Unica aggiunta: map:key, il nome leggibile che diventerà l'IRI
-(res:Zeus invece di res:Q34201). Output: data/raw/wikidata.ttl
-"""
+"""Passo 2: JSON di Wikidata -> RDF nel modello di Wikidata (data/raw/wikidata.ttl)."""
 from __future__ import annotations
 
 import json

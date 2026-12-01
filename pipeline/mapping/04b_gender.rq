@@ -1,7 +1,5 @@
 # graph: shared
-# Genere (P21) -> myth:Male / myth:Female.
-# Chi risulterebbe sia maschio sia femmina (Ceneo, Ifi: cambiano sesso nel mito)
-# resta senza genere: la classe sarebbe incoerente (Male e Female sono disgiunte).
+# Genere (P21); chi risulta sia maschio sia femmina (Ceneo, Ifi) resta senza
 CONSTRUCT { ?r a ?class . }
 WHERE {
   ?item map:inScope true ;

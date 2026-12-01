@@ -1,6 +1,5 @@
 # graph: shared
-# Classi: "istanza di" (P31) tradotta con tables/classes.ttl (il genere è in 04b),
-# usando per ogni classe di Wikidata la classe della tabella più specifica (03b).
+# Classi (P31) tradotte con tables/classes.ttl
 CONSTRUCT { ?r a ?class . }
 WHERE {
   ?wdprop map:typing true ;
@@ -14,8 +13,7 @@ WHERE {
   FILTER(?rank != wikibase:DeprecatedRank)
   ?wdclass map:specific ?anchor .
   ?anchor map:toClass ?class .
-  # una classe da mortale insieme a una da divinità (Alala) o da creatura
-  # (Leone di Nemea): vale la seconda
+  # divinità o creatura battono mortale
   FILTER NOT EXISTS {
     ?anchor map:mortal true .
     ?item ?p ?st2 .

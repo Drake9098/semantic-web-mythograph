@@ -1,11 +1,4 @@
-"""Pipeline, passo 4: ragionamento e output (python -m mythograph.build).
-
-Per ogni named graph prodotto dal mapping:
-  - fonti antiche (g:hesiod, g:homer...): core + regole + vincoli per fonte + AllDifferent;
-  - g:wikidata (tutte le versioni insieme): core + regole, senza i vincoli per fonte.
-Poi la "fusione ingenua": Wikidata con i vincoli di una fonte sola, che deve risultare
-inconsistente. Scrive data/generated/mythograph.trig e i file per Protégé in exports/.
-"""
+"""Passo 4: ragionamento per fonte, TriG e file per Protégé (python -m mythograph.build)."""
 from __future__ import annotations
 
 import re
@@ -72,11 +65,7 @@ KINSHIP = {MYTH.hasFather, MYTH.hasMother, MYTH.hasParent, MYTH.hasChild}
 
 
 def internal_conflicts(src: Graph, base: Graph):
-    """Una fonte che dà due padri (o due madri) allo stesso personaggio si contraddice da sola.
-
-    Le affermazioni coinvolte vanno nel grafo conflicts/<fonte>: si segnalano ma non si
-    usano per ragionare, altrimenti la fonte intera sarebbe inconsistente.
-    """
+    """Due padri o due madri nella stessa fonte: le affermazioni vanno in conflicts/<fonte>."""
     closure = base + apply_rules(base)
     rows = list(closure.query(CONFLICTS_QUERY))
     bad = {(x, v) for x, _p, a, b in rows for v in (a, b)}
@@ -88,10 +77,7 @@ def internal_conflicts(src: Graph, base: Graph):
 
 
 def export_protege(name: str, label: str, graph: Graph) -> None:
-    """Un file unico per fonte, da aprire in Protégé: TBox, regole, individui, senza inferenze.
-
-    Le inferenze le calcola HermiT dentro Protégé (Reasoner > Start reasoner).
-    """
+    """Un file per fonte da aprire in Protégé, senza inferenze."""
     g = Graph()
     for prefix, ns in PREFIXES.items():
         g.bind(prefix, ns)
@@ -187,7 +173,7 @@ def build(verbose: bool = True) -> Dataset:
                     f"{local(x)} {local(p)} {local(a)} / {local(b)}" for x, p, a, b in rows))
             src = src - quarantine
 
-        # se resta incoerente: isolo le affermazioni sui personaggi citati negli errori di owlrl
+        # ancora incoerente: isolo i personaggi citati negli errori
         for _attempt in range(5):
             common, base = make_base(src)
             errors = apply_owlrl(base + apply_rules(base)).errors

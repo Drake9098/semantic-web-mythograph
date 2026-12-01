@@ -1,7 +1,5 @@
 # graph: work
-# Secondo passo: i genitori noti (almeno 40 voci di Wikipedia) di chi è già dentro.
-# Le query "work" si ripetono finché non aggiungono niente: così si risale
-# di generazione in generazione fino ai primordiali (Caos, Gea, Urano).
+# Genitori noti di chi è già dentro; si ripete fino ai primordiali
 CONSTRUCT { ?parent map:inScope true . }
 WHERE {
   ?x map:inScope true .

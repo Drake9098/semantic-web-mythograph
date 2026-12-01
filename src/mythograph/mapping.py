@@ -1,14 +1,6 @@
-"""Pipeline, passo 3: mapping (python -m mythograph.mapping).
+"""Passo 3: le CONSTRUCT di pipeline/mapping/ in ordine.
 
-Esegue in ordine le CONSTRUCT di pipeline/mapping/ sul grafo grezzo di Wikidata
-più le tabelle di corrispondenza, con rdflib (g += g.query(CONSTRUCT)).
-La prima riga di ogni query dice dove va il risultato:
-
-    # graph: work        resta nel grafo di lavoro, serve alle query successive;
-                         la query si ripete finché aggiunge triple nuove
-    # graph: shared      entità comuni a tutte le fonti   -> data/mapped/shared.ttl
-    # graph: links       owl:sameAs verso Wikidata/DBpedia -> data/mapped/links.ttl
-    # graph: per source  una volta per named graph        -> data/mapped/sources/<fonte>.ttl
+La prima riga di ogni query (# graph: work | shared | links | per source) dice dove va il risultato.
 """
 from __future__ import annotations
 
@@ -55,12 +47,7 @@ SELECT ?wdprop ?p ?ps WHERE {
 
 
 def construct(work: Graph, query: str, graph: URIRef | None = None) -> Graph:
-    """Esegue una CONSTRUCT; ?graph, se c'è, è fissato con initBindings.
-
-    Le query che leggono la tabella delle proprietà (?wdprop) girano una volta per
-    proprietà, con ?wdprop, ?p e ?ps già fissati: con il predicato variabile
-    (?item ?p ?st) rdflib scorrerebbe tutte le triple per ogni personaggio.
-    """
+    """Esegue una CONSTRUCT; ?graph e ?wdprop fissati con initBindings."""
     base = {"graph": graph} if graph is not None else {}
     rows = [dict(zip(("wdprop", "p", "ps"), r)) for r in work.query(PROPERTY_ROWS)] \
         if "?wdprop" in query else [{}]
@@ -71,12 +58,7 @@ def construct(work: Graph, query: str, graph: URIRef | None = None) -> Graph:
 
 
 def focus(work: Graph, tables: Graph, depth: int = 5) -> Graph:
-    """Il sottografo dei personaggi scelti: tutto ciò che si raggiunge da loro in pochi passi
-    (affermazione -> valore o riferimento -> opera -> autore), più le tabelle.
-
-    Le query successive leggono solo questo: su tutto il grafo grezzo (127 mila triple)
-    rdflib impiegherebbe troppo. Gli altri personaggi scaricati non si attraversano.
-    """
+    """Sottografo dei personaggi scelti: le query successive leggono solo questo."""
     others = set(work.subjects(MAP.extracted, None)) - set(work.subjects(MAP.inScope, None))
     out = Graph()
     out += tables
