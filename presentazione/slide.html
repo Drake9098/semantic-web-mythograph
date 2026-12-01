@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MythoGraph - Presentazione</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #555; }
+  body { font-family: Calibri, Carlito, Arial, sans-serif; color: #222; }
+
+  .deck { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .slide { display: none; width: 1280px; height: 720px; background: #fff; position: relative; flex-shrink: 0; padding: 50px 80px 80px; flex-direction: column; }
+  .slide.on { display: flex; }
+
+  h2 { font-size: 44px; font-weight: bold; color: #1f3864; margin: 0 0 30px; padding-bottom: 14px; border-bottom: 2px solid #1f3864; }
+  ul { margin: 0; padding-left: 36px; }
+  li { font-size: 30px; line-height: 1.35; margin-bottom: 16px; }
+  li li { font-size: 26px; margin: 8px 0 0; list-style: circle; }
+  p { font-size: 30px; line-height: 1.35; margin: 0 0 16px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 0.88em; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 24px; background: #f2f2f2; border: 1px solid #ddd; padding: 14px 20px; margin: 4px 0 24px; }
+
+  table { border-collapse: collapse; font-size: 26px; margin-top: 6px; }
+  th, td { border: 1px solid #999; padding: 8px 16px; text-align: left; vertical-align: top; }
+  th { background: #dfe6f1; color: #1f3864; }
+
+  .two { display: flex; gap: 50px; }
+  .two > div { flex: 1; min-width: 0; }
+  .two img { max-width: 100%; max-height: 500px; border: 1px solid #ccc; }
+
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 26px; display: flex; justify-content: space-between; font-size: 18px; color: #777; border-top: 1px solid #ccc; padding-top: 8px; }
+
+  .title { justify-content: center; align-items: center; text-align: center; }
+  .title h1 { font-size: 72px; color: #1f3864; margin: 0 0 16px; }
+  .title .sub { font-size: 32px; margin-bottom: 70px; }
+  .title .who { font-size: 26px; line-height: 1.5; color: #444; }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { background: none; height: auto; }
+    .deck { display: block; width: auto; height: auto; }
+    .slide { display: flex !important; transform: none !important; break-after: page; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<section class="slide title">
+  <h1>MythoGraph</h1>
+  <div class="sub">Un'ontologia OWL delle genealogie della mitologia greca</div>
+  <div class="who">Salvatore Iurato<br>Corso di Semantic Web, A.A. 2025/26<br>Prof.ssa M. Nicolosi Asmundo</div>
+</section>
+
+<section class="slide">
+  <h2>Il problema</h2>
+  <ul>
+    <li>Le fonti antiche non sono d'accordo tra loro
+      <ul>
+        <li>Omero: Afrodite figlia di Zeus e Dione</li>
+        <li>Esiodo: Afrodite nasce da Urano</li>
+        <li>Echidna: genitori diversi a seconda di chi racconta</li>
+      </ul>
+    </li>
+    <li>In un database si sceglierebbe una sola versione</li>
+    <li>Semantic Web (principio AAA): tenere insieme affermazioni incompatibili senza dedurre assurdità</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>L'idea</h2>
+  <ul>
+    <li>Un <i>named graph</i> per ogni fonte
+      <ul>
+        <li>Esiodo, Omero, Apollodoro, Pausania e gli altri autori</li>
+      </ul>
+    </li>
+    <li>I vincoli di coerenza valgono all'interno del singolo grafo, non tra grafi diversi</li>
+    <li>12 competency question, ognuna con una query SPARQL
+      <ul>
+        <li>genitori secondo ciascuna fonte, parentele contestate</li>
+        <li>chi è un semidio, chi ha ucciso un parente</li>
+        <li>fonti che si contraddicono da sole</li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Dati e pipeline</h2>
+  <ul>
+    <li>Dati da Wikidata; a mano solo schema, tabelle di corrispondenza ed elenco dei cicli</li>
+    <li>Quattro passi in Python:
+      <ul>
+        <li><b>Estrazione</b>: query SELECT, con il riferimento all'opera citata (P248)</li>
+        <li><b>Lifting</b>: JSON → RDF, circa 127 mila triple</li>
+        <li><b>Mapping</b>: CONSTRUCT e tabelle (<code>wd:P22</code> → <code>myth:hasFather</code>)</li>
+        <li><b>Build</b>: ragionamento per fonte, TriG, file per Protégé</li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Dal riferimento al named graph</h2>
+  <ul>
+    <li>Ogni affermazione può citare un'opera, ogni opera ha un autore, ogni autore è un grafo</li>
+    <li>Esempio: padre di Afrodite → <i>Biblioteca</i> → Apollodoro → <code>g:apollodorus</code></li>
+    <li><code>g:wikidata</code> raccoglie tutte le affermazioni, con tutte le varianti</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Selezione dei personaggi</h2>
+  <ul>
+    <li>4.386 personaggi greci con almeno una parentela su Wikidata</li>
+    <li>Si parte da 14 protagonisti di 9 cicli
+      <ul>
+        <li>Tebe, Atridi, Argo, Eracle, Atene, Troia, Odissea, Argonauti, Corinto</li>
+      </ul>
+    </li>
+    <li>Più genitori, coniugi, vittime, uccisori e figli noti (almeno 40 voci su Wikipedia)</li>
+    <li>Poi gli antenati, fino ai primordiali</li>
+    <li>Risultato: 202 personaggi</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>L'ontologia: quattro moduli</h2>
+  <table>
+    <tr><th>Modulo</th><th>Contenuto</th></tr>
+    <tr><td><code>mythograph.ttl</code></td><td>classi, proprietà, classi definite, assiomi generali</td></tr>
+    <tr><td><code>constraints.ttl</code></td><td>vincoli dentro una fonte: un solo padre, una sola madre,<br>al massimo due genitori, un immortale non può essere ucciso</td></tr>
+    <tr><td><code>rules.ttl</code></td><td>11 regole SWRL</td></tr>
+    <tr><td><code>alignments.ttl</code></td><td>CIDOC CRM, FaBiO, FOAF, Dublin Core</td></tr>
+  </table>
+  <p style="margin-top: 26px">Separati perché alcuni assiomi hanno senso solo dentro una fonte</p>
+</section>
+
+<section class="slide">
+  <h2>Classi e proprietà</h2>
+  <ul>
+    <li><code>Character</code> partizionata in <code>Immortal</code> e <code>Mortal</code> (disgiunte)</li>
+    <li>Divinità, mortali, creature</li>
+    <li>Parentela: <code>hasParent</code> con l'inversa <code>hasChild</code>; <code>hasFather</code> e <code>hasMother</code> sottoproprietà</li>
+    <li><code>hasAncestor</code> transitiva, <code>hasSpouse</code> simmetrica</li>
+    <li>Catene di proprietà:
+      <ul>
+        <li>zii: <code>hasParent o hasSibling</code></li>
+        <li>dominio di un sovrano: <code>holdsTitle o titleOver</code></li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Classi definite</h2>
+  <ul>
+    <li><code>Demigod</code> ≡ Mortal ⊓ ∃hasParent.Deity &nbsp;(Achille)</li>
+    <li><code>Hero</code> ≡ Mortal ⊓ ∃killed.Monster &nbsp;(Eracle, Perseo, Teseo)</li>
+    <li><code>Parricide</code> ≡ Character ⊓ ∃killedAncestor.Character &nbsp;(Edipo, Medea)</li>
+    <li><code>OedipalFigure</code> ≡ Parricide ⊓ ∃marriedAncestor.Character &nbsp;(Edipo)</li>
+    <li><code>Kinslayer</code>: le sottoclassi le deduce il ragionatore dalla gerarchia delle proprietà</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Assiomi generali (GCI)</h2>
+  <ul>
+    <li>Padre e madre mortali → mortale
+      <ul><li>non l'inverso: Narciso, figlio di un dio fluviale e di una ninfa, è mortale</li></ul>
+    </li>
+    <li>Figli di Tifone o di Echidna → mostri
+      <ul><li>per Wikidata il Leone di Nemea e la Chimera sono animali mitici</li>
+          <li>senza questa regola Eracle non risulterebbe un eroe</li></ul>
+    </li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Regole SWRL</h2>
+  <ul>
+    <li>OWL non lega due proprietà diverse sulla stessa coppia di individui</li>
+  </ul>
+  <pre>killed(?x, ?y) ^ hasAncestor(?x, ?y) -> killedAncestor(?x, ?y)</pre>
+  <ul>
+    <li>11 regole: padre e madre dal genere, fratelli (con <code>differentFrom</code>), zii e zie, delitti in famiglia, nozze tra consanguinei</li>
+    <li>In Protégé le applica HermiT; nella pipeline sono tradotte in CONSTRUCT</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Ragionamento</h2>
+  <ul>
+    <li>Pipeline Python, per ogni fonte:
+      <ul>
+        <li>9 regole CONSTRUCT (RDFS e parte di OWL) + le 11 SWRL tradotte, fino al punto fisso</li>
+        <li>owlrl: profilo OWL 2 RL, violazioni dei vincoli</li>
+      </ul>
+    </li>
+    <li>Protégé: HermiT, OWL 2 DL
+      <ul>
+        <li>ragionamento per casi: (immortale o mortale) ∧ (immortale non ucciso) ⇒ chi è ucciso è mortale</li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Coerenza</h2>
+  <ul>
+    <li>Nomi non unici: <code>owl:AllDifferent</code> sui personaggi di ogni fonte</li>
+    <li>Quarantena: affermazioni in conflitto nel grafo <code>conflicts/&lt;fonte&gt;</code>
+      <ul><li>Esiodo: Urano figlio di Gea e anche di Emera</li></ul>
+    </li>
+    <li>Fusione ingenua delle fonti antiche: inconsistente
+      <ul><li>Gea e Teti ricevono genitori diversi da autori diversi</li>
+          <li><code>mythograph-merged-naive.ttl</code> in Protégé</li></ul>
+    </li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Risultati</h2>
+  <p>Nel grafo con tutte le versioni: 11 semidei, 3 eroi, 6 mostri, 11 uccisori di consanguinei</p>
+  <table>
+    <tr><th>Personaggio</th><th>Wikidata</th><th>Ragionatore</th></tr>
+    <tr><td>Achille</td><td>figlio di Teti, morto a Troia</td><td>semidio</td></tr>
+    <tr><td>Cassifone</td><td>sposa e uccide Telemaco</td><td>uccisore di consanguinei</td></tr>
+    <tr><td>Zeus</td><td>sposo di Era, stessi genitori</td><td>nozze tra fratelli</td></tr>
+    <tr><td>Chimera</td><td>figlia di Tifone ed Echidna</td><td>mostro (GCI)</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>Esempio: Edipo</h2>
+  <div class="two">
+    <div>
+      <ul>
+        <li>Dati: Laio ucciso da Edipo, Laio padre di Edipo</li>
+        <li>OWL: inversa → <code>killed</code>; gerarchia → <code>hasAncestor</code></li>
+        <li>SWRL: <code>killedAncestor</code>, <code>marriedAncestor</code></li>
+        <li>Classi: Parricide, OedipalFigure</li>
+      </ul>
+    </div>
+    <div><img src="edipo.png" alt="Oedipus in Protégé"></div>
+  </div>
+</section>
+
+</div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  slides.forEach((s, k) => {
+    if (s.classList.contains('title')) return;
+    const f = document.createElement('div'); f.className = 'foot';
+    f.innerHTML = '<span>Salvatore Iurato - MythoGraph</span><span>' + (k + 1) + '</span>';
+    s.appendChild(f);
+  });
+  function fit() {
+    const k = Math.min(innerWidth / 1280, innerHeight / 720);
+    slides.forEach(s => s.style.transform = 'scale(' + k + ')');
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  }
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) show(i + 1);
+    if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) show(i - 1);
+  });
+  addEventListener('click', e => show(e.clientX > innerWidth / 2 ? i + 1 : i - 1));
+  addEventListener('resize', fit);
+  fit(); show(0);
+</script>
+</body>
+</html>
