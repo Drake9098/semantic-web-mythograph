@@ -16,7 +16,7 @@
   .deck { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
   .slide { display: none; width: 1280px; height: 720px; background: #000; position: relative; overflow: hidden; flex-shrink: 0; padding: 118px 180px 70px; flex-direction: column; }
   .slide.on { display: flex; }
-  .slide > *:not(.aura):not(.num):not(.brand):not(.top):not(.bottom) { position: relative; z-index: 2; }
+  .slide > *:not(.aura):not(.num):not(.brand):not(.top):not(.bottom):not(.pg) { position: relative; z-index: 2; }
   .cover .top, .cover .bottom { z-index: 2; }
 
   .aura { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
@@ -70,6 +70,7 @@
   .num { position: absolute; right: 60px; bottom: 34px; font-size: 14px; letter-spacing: 3px; color: var(--dim); z-index: 2; }
   .brand { position: absolute; left: 60px; bottom: 34px; font-size: 14px; letter-spacing: 3px; color: var(--dim); text-transform: uppercase; z-index: 2; }
 
+  .pgdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sand); margin-right: 14px; vertical-align: 1px; }
   .cover { justify-content: center; }
   .cover .top { position: absolute; top: 96px; left: 180px; right: 180px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; letter-spacing: 2px; }
   .cover h1 { font-size: 132px; font-weight: 300; letter-spacing: 2px; line-height: .95; margin: 0; }
@@ -205,7 +206,7 @@
 </section>
 
 <!-- 8 moduli -->
-<section class="slide">
+<section class="slide" data-pg="Classi sotto CIDOC CRM">
   <div class="aura"><i class="b" style="width:820px;height:280px;left:560px;top:430px;transform:rotate(-12deg)"></i><i class="o" style="width:300px;height:230px;left:1080px;top:330px"></i></div>
   <h2>Quattro moduli</h2><div class="bar"></div>
   <table>
@@ -218,7 +219,7 @@
 </section>
 
 <!-- 9 classi e proprietà -->
-<section class="slide">
+<section class="slide" data-pg="Character · Object properties">
   <div class="aura"><i class="b" style="width:700px;height:280px;left:700px;top:-80px;transform:rotate(12deg)"></i><i class="o" style="width:280px;height:220px;left:560px;top:-90px"></i></div>
   <h2>Classi e proprietà</h2><div class="bar"></div>
   <ul>
@@ -230,7 +231,7 @@
 </section>
 
 <!-- 10 classi definite -->
-<section class="slide">
+<section class="slide" data-pg="Demigod · Start reasoner · ?">
   <div class="aura"><i class="b" style="width:820px;height:300px;left:-140px;top:440px;transform:rotate(-6deg)"></i><i class="o" style="width:300px;height:230px;left:600px;top:560px"></i></div>
   <h2>Classi definite</h2><div class="bar"></div>
   <div class="dl"><span class="nm">Demigod</span><span class="f">≡ Mortal ⊓ ∃hasParent.Deity</span><span class="e">Achille</span></div>
@@ -240,7 +241,7 @@
 </section>
 
 <!-- 11 GCI -->
-<section class="slide">
+<section class="slide" data-pg="General class axioms">
   <div class="aura"><i class="b" style="width:860px;height:300px;left:420px;top:-100px;transform:rotate(6deg)"></i><i class="o" style="width:320px;height:240px;left:1060px;top:-40px"></i></div>
   <h2>Assiomi generali</h2><div class="bar"></div>
   <div class="cols c2">
@@ -250,7 +251,7 @@
 </section>
 
 <!-- 12 SWRL -->
-<section class="slide">
+<section class="slide" data-pg="SWRLTab · Oedipus">
   <div class="aura"><i class="b" style="width:760px;height:280px;left:520px;top:460px;transform:rotate(-14deg)"></i><i class="o" style="width:300px;height:230px;left:-60px;top:560px"></i></div>
   <h2>Regole SWRL</h2><div class="bar"></div>
   <p class="lead">OWL non lega due proprietà diverse sulla stessa coppia di individui.</p>
@@ -273,7 +274,7 @@
 </section>
 
 <!-- 14 coerenza -->
-<section class="slide">
+<section class="slide" data-pg="Apri merged-naive.ttl">
   <div class="aura"><i class="b" style="width:820px;height:300px;left:-60px;top:450px;transform:rotate(-10deg)"></i><i class="o" style="width:320px;height:240px;left:700px;top:520px"></i></div>
   <h2>Coerenza</h2><div class="bar"></div>
   <div class="cols c3" style="margin-bottom:36px">
@@ -285,7 +286,7 @@
 </section>
 
 <!-- 15 risultati -->
-<section class="slide center">
+<section class="slide center" data-pg="DL Query: Hero">
   <div class="aura"><i class="b" style="width:860px;height:300px;left:220px;top:-120px;transform:rotate(-4deg)"></i><i class="o" style="width:320px;height:240px;left:980px;top:-60px"></i></div>
   <h2>Risultati</h2><div class="bar"></div>
   <div class="cols c4" style="margin-bottom:44px;width:100%">
@@ -341,7 +342,7 @@
   let i = 0;
   slides.forEach((s, k) => {
     if (s.classList.contains('cover')) return;
-    const n = document.createElement('div'); n.className = 'num'; n.textContent = String(k + 1).padStart(2, '0') + ' / ' + slides.length; s.appendChild(n);
+    const n = document.createElement('div'); n.className = 'num'; n.textContent = String(k + 1).padStart(2, '0') + ' / ' + slides.length; if (s.dataset.pg) { const d = document.createElement('span'); d.className = 'pgdot'; n.prepend(d); } s.appendChild(n);
     const b = document.createElement('div'); b.className = 'brand'; b.textContent = 'MythoGraph'; s.appendChild(b);
   });
   function fit() {
