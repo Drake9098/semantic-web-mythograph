@@ -4,41 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MythoGraph - Presentazione</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
+  :root { --white: #ffffff; --soft: #b9bcc4; --dim: #7d828c; --line: #3a3d44; --sand: #d6b98f; --blue: #3d7bd8; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: #555; }
-  body { font-family: Calibri, Carlito, Arial, sans-serif; color: #222; }
+  html, body { margin: 0; height: 100%; background: #000; }
+  body { font-family: Poppins, "Segoe UI", Arial, sans-serif; font-weight: 300; color: var(--white); }
+  code, .mono { font-family: "JetBrains Mono", Consolas, monospace; font-weight: 400; }
 
   .deck { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
-  .slide { display: none; width: 1280px; height: 720px; background: #fff; position: relative; flex-shrink: 0; padding: 50px 80px 80px; flex-direction: column; }
+  .slide { display: none; width: 1280px; height: 720px; background: #000; position: relative; overflow: hidden; flex-shrink: 0; padding: 118px 180px 70px; flex-direction: column; }
   .slide.on { display: flex; }
+  .slide > *:not(.aura):not(.num):not(.brand):not(.top):not(.bottom) { position: relative; z-index: 2; }
+  .cover .top, .cover .bottom { z-index: 2; }
 
-  h2 { font-size: 44px; font-weight: bold; color: #1f3864; margin: 0 0 30px; padding-bottom: 14px; border-bottom: 2px solid #1f3864; }
-  ul { margin: 0; padding-left: 36px; }
-  li { font-size: 30px; line-height: 1.35; margin-bottom: 16px; }
-  li li { font-size: 26px; margin: 8px 0 0; list-style: circle; }
-  p { font-size: 30px; line-height: 1.35; margin: 0 0 16px; }
-  code { font-family: Consolas, "Courier New", monospace; font-size: 0.88em; }
-  pre { font-family: Consolas, "Courier New", monospace; font-size: 24px; background: #f2f2f2; border: 1px solid #ddd; padding: 14px 20px; margin: 4px 0 24px; }
+  .aura { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .aura i { position: absolute; border-radius: 50%; filter: blur(55px); }
+  .aura .b { background: radial-gradient(closest-side, rgba(62,125,210,1), rgba(36,82,160,.6) 60%, transparent); }
+  .aura .o { background: radial-gradient(closest-side, rgba(226,150,75,.95), rgba(180,108,52,.5) 60%, transparent); }
 
-  table { border-collapse: collapse; font-size: 26px; margin-top: 6px; }
-  th, td { border: 1px solid #999; padding: 8px 16px; text-align: left; vertical-align: top; }
-  th { background: #dfe6f1; color: #1f3864; }
+  h2 { font-size: 58px; font-weight: 300; letter-spacing: 1px; text-transform: uppercase; margin: 0; line-height: 1.05; }
+  .bar { width: 52px; height: 3px; background: var(--sand); margin: 26px 0 48px; }
+  .center { align-items: center; text-align: center; }
+  .center .bar { margin-left: auto; margin-right: auto; }
 
-  .two { display: flex; gap: 50px; }
-  .two > div { flex: 1; min-width: 0; }
-  .two img { max-width: 100%; max-height: 500px; border: 1px solid #ccc; }
+  .lead { font-size: 27px; font-weight: 400; line-height: 1.35; margin: 0 0 22px; }
+  p, li { font-size: 22px; line-height: 1.55; color: var(--soft); margin: 0 0 14px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding-left: 26px; position: relative; }
+  li::before { content: ""; position: absolute; left: 0; top: 15px; width: 12px; height: 1px; background: var(--sand); }
+  b { font-weight: 500; color: var(--white); }
+  code { color: #e4cfae; font-size: .88em; }
 
-  .foot { position: absolute; left: 80px; right: 80px; bottom: 26px; display: flex; justify-content: space-between; font-size: 18px; color: #777; border-top: 1px solid #ccc; padding-top: 8px; }
+  .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 90px; }
+  .r { display: flex; align-items: baseline; gap: 26px; border-bottom: 1px solid var(--line); padding: 16px 0 18px; }
+  .r .n { font-size: 34px; font-weight: 300; min-width: 54px; }
+  .r .t { font-size: 21px; color: var(--soft); }
 
-  .title { justify-content: center; align-items: center; text-align: center; }
-  .title h1 { font-size: 72px; color: #1f3864; margin: 0 0 16px; }
-  .title .sub { font-size: 32px; margin-bottom: 70px; }
-  .title .who { font-size: 26px; line-height: 1.5; color: #444; }
+  .cols { display: grid; gap: 50px; }
+  .c2 { grid-template-columns: 1fr 1fr; } .c3 { grid-template-columns: repeat(3, 1fr); } .c4 { grid-template-columns: repeat(4, 1fr); }
+  .col .n { font-size: 30px; font-weight: 200; color: var(--sand); margin-bottom: 12px; }
+  .col .h { font-size: 22px; font-weight: 400; margin-bottom: 10px; letter-spacing: .5px; }
+  .col .d { font-size: 18px; color: var(--soft); line-height: 1.5; }
+  .col .k { font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; }
+
+  .stat .v { font-size: 74px; font-weight: 200; line-height: 1; }
+  .stat .l { font-size: 15px; letter-spacing: 3px; text-transform: uppercase; color: var(--soft); margin-top: 14px; }
+  .box { border: 1px solid rgba(255,255,255,.65); border-radius: 18px; padding: 18px 26px; display: inline-block; }
+
+  .dl { display: flex; align-items: baseline; border-bottom: 1px solid var(--line); padding: 14px 0; gap: 24px; }
+  .dl .nm { font-family: "JetBrains Mono", Consolas, monospace; font-size: 20px; color: #e4cfae; width: 210px; flex-shrink: 0; }
+  .dl .f { font-size: 22px; flex: 1; }
+  .dl .e { font-size: 17px; color: var(--dim); }
+
+  table { border-collapse: collapse; width: 100%; }
+  td { border-bottom: 1px solid var(--line); padding: 14px 18px 14px 0; font-size: 20px; color: var(--soft); vertical-align: top; }
+  td:first-child { color: var(--white); width: 270px; }
+  td.s { color: var(--sand); }
+
+  pre { font-family: "JetBrains Mono", Consolas, monospace; font-size: 20px; color: #e4cfae; border: 1px solid rgba(255,255,255,.35); border-radius: 14px; padding: 16px 22px; margin: 4px 0 26px; }
+  .split { display: flex; gap: 60px; align-items: center; }
+  .split > div { flex: 1; min-width: 0; }
+
+  .num { position: absolute; right: 60px; bottom: 34px; font-size: 14px; letter-spacing: 3px; color: var(--dim); z-index: 2; }
+  .brand { position: absolute; left: 60px; bottom: 34px; font-size: 14px; letter-spacing: 3px; color: var(--dim); text-transform: uppercase; z-index: 2; }
+
+  .cover { justify-content: center; }
+  .cover .top { position: absolute; top: 96px; left: 180px; right: 180px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; letter-spacing: 2px; }
+  .cover h1 { font-size: 132px; font-weight: 300; letter-spacing: 2px; line-height: .95; margin: 0; }
+  .cover .sub { font-size: 24px; color: var(--soft); margin-top: 26px; max-width: 640px; }
+  .cover .bottom { position: absolute; bottom: 96px; left: 180px; right: 180px; display: flex; justify-content: space-between; font-size: 17px; letter-spacing: 1px; }
 
   @media print {
     @page { size: 1280px 720px; margin: 0; }
-    html, body { background: none; height: auto; }
+    html, body { height: auto; }
     .deck { display: block; width: auto; height: auto; }
     .slide { display: flex !important; transform: none !important; break-after: page; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -48,204 +88,250 @@
 <body>
 <div class="deck">
 
-<section class="slide title">
-  <h1>MythoGraph</h1>
+<!-- 1 copertina -->
+<section class="slide cover">
+  <div class="aura"><i class="b" style="width:820px;height:300px;left:40px;top:330px;transform:rotate(-14deg)"></i><i class="b" style="width:620px;height:260px;left:520px;top:150px;transform:rotate(-8deg)"></i><i class="o" style="width:340px;height:240px;left:930px;top:170px"></i></div>
+  <div class="top"><span>SEMANTIC WEB · A.A. 2025/26</span></div>
+  <h1>MYTHO<br>GRAPH</h1>
   <div class="sub">Un'ontologia OWL delle genealogie della mitologia greca</div>
-  <div class="who">Salvatore Iurato<br>Corso di Semantic Web, A.A. 2025/26<br>Prof.ssa M. Nicolosi Asmundo</div>
+  <div class="bottom"><span>DICEMBRE 2026</span><span>Salvatore Iurato · Prof.ssa M. Nicolosi Asmundo</span></div>
 </section>
 
+<!-- 2 indice -->
 <section class="slide">
-  <h2>Il problema</h2>
-  <ul>
-    <li>Le fonti antiche non sono d'accordo tra loro
+  <div class="aura"><i class="b" style="width:900px;height:320px;left:300px;top:380px;transform:rotate(-18deg)"></i><i class="o" style="width:380px;height:300px;left:1020px;top:300px"></i></div>
+  <h2>Indice</h2><div class="bar"></div>
+  <div class="rows">
+    <div class="r"><span class="n">01</span><span class="t">Il problema e l'idea</span></div>
+    <div class="r"><span class="n">05</span><span class="t">SWRL e ragionamento</span></div>
+    <div class="r"><span class="n">02</span><span class="t">Dati da Wikidata</span></div>
+    <div class="r"><span class="n">06</span><span class="t">Coerenza</span></div>
+    <div class="r"><span class="n">03</span><span class="t">Ontologia: moduli e proprietà</span></div>
+    <div class="r"><span class="n">07</span><span class="t">Risultati</span></div>
+    <div class="r"><span class="n">04</span><span class="t">Classi definite e GCI</span></div>
+    <div class="r"><span class="n">08</span><span class="t">Un esempio: Edipo</span></div>
+  </div>
+</section>
+
+<!-- 3 problema -->
+<section class="slide">
+  <div class="aura"><i class="b" style="width:700px;height:280px;left:620px;top:-60px;transform:rotate(10deg)"></i><i class="o" style="width:300px;height:240px;left:-80px;top:-60px"></i></div>
+  <h2>Il problema</h2><div class="bar"></div>
+  <div class="split">
+    <div>
+      <p class="lead">Le fonti antiche non sono d'accordo tra loro.</p>
       <ul>
         <li>Omero: Afrodite figlia di Zeus e Dione</li>
         <li>Esiodo: Afrodite nasce da Urano</li>
         <li>Echidna: genitori diversi a seconda di chi racconta</li>
+        <li>Database: una versione. Semantic Web (AAA): tutte, senza dedurre assurdità</li>
       </ul>
-    </li>
-    <li>In un database si sceglierebbe una sola versione</li>
-    <li>Semantic Web (principio AAA): tenere insieme affermazioni incompatibili senza dedurre assurdità</li>
-  </ul>
+    </div>
+    <div style="flex:0 0 330px">
+      <svg width="330" height="300" viewBox="0 0 330 300" aria-hidden="true" font-family="Poppins, Segoe UI, Arial" font-weight="300">
+        <line x1="165" y1="70" x2="70" y2="225" stroke="#7fa9e6" stroke-width="1.5"/>
+        <line x1="165" y1="70" x2="260" y2="225" stroke="#d6b98f" stroke-width="1.5"/>
+        <circle cx="165" cy="70" r="46" fill="#000" stroke="#fff" stroke-width="1.5"/><text x="165" y="77" text-anchor="middle" font-size="18" fill="#fff">Afrodite</text>
+        <circle cx="70" cy="230" r="40" fill="#000" stroke="#7fa9e6" stroke-width="1.5"/><text x="70" y="237" text-anchor="middle" font-size="18" fill="#7fa9e6">Zeus</text>
+        <circle cx="260" cy="230" r="40" fill="#000" stroke="#d6b98f" stroke-width="1.5"/><text x="260" y="237" text-anchor="middle" font-size="18" fill="#d6b98f">Urano</text>
+        <text x="86" y="140" text-anchor="end" font-size="15" fill="#7fa9e6">Omero</text>
+        <text x="244" y="140" font-size="15" fill="#d6b98f">Esiodo</text>
+      </svg>
+    </div>
+  </div>
 </section>
 
+<!-- 4 idea -->
 <section class="slide">
-  <h2>L'idea</h2>
+  <div class="aura"><i class="b" style="width:760px;height:280px;left:-120px;top:420px;transform:rotate(-10deg)"></i><i class="o" style="width:300px;height:230px;left:560px;top:520px"></i></div>
+  <h2>Un named graph per fonte</h2><div class="bar"></div>
+  <div class="cols c4" style="margin-bottom:46px">
+    <div class="col"><div class="k">g:hesiod</div><div class="h">Esiodo</div></div>
+    <div class="col"><div class="k">g:homer</div><div class="h">Omero</div></div>
+    <div class="col"><div class="k">g:apollodorus</div><div class="h">Apollodoro</div></div>
+    <div class="col"><div class="k">…</div><div class="h">Pausania e gli altri</div></div>
+  </div>
   <ul>
-    <li>Un <i>named graph</i> per ogni fonte
-      <ul>
-        <li>Esiodo, Omero, Apollodoro, Pausania e gli altri autori</li>
-      </ul>
-    </li>
-    <li>I vincoli di coerenza valgono all'interno del singolo grafo, non tra grafi diversi</li>
-    <li>12 competency question, ognuna con una query SPARQL
-      <ul>
-        <li>genitori secondo ciascuna fonte, parentele contestate</li>
-        <li>chi è un semidio, chi ha ucciso un parente</li>
-        <li>fonti che si contraddicono da sole</li>
-      </ul>
-    </li>
+    <li>I vincoli di coerenza valgono <b>dentro</b> il singolo grafo, non tra grafi diversi</li>
+    <li>12 competency question, ognuna con una query SPARQL</li>
   </ul>
 </section>
 
+<!-- 5 dati -->
 <section class="slide">
-  <h2>Dati e pipeline</h2>
-  <ul>
-    <li>Dati da Wikidata; a mano solo schema, tabelle di corrispondenza ed elenco dei cicli</li>
-    <li>Quattro passi in Python:
-      <ul>
-        <li><b>Estrazione</b>: query SELECT, con il riferimento all'opera citata (P248)</li>
-        <li><b>Lifting</b>: JSON → RDF, circa 127 mila triple</li>
-        <li><b>Mapping</b>: CONSTRUCT e tabelle (<code>wd:P22</code> → <code>myth:hasFather</code>)</li>
-        <li><b>Build</b>: ragionamento per fonte, TriG, file per Protégé</li>
-      </ul>
-    </li>
-  </ul>
+  <div class="aura"><i class="b" style="width:820px;height:300px;left:520px;top:-90px;transform:rotate(8deg)"></i><i class="o" style="width:320px;height:250px;left:1060px;top:-40px"></i></div>
+  <h2>Dati da Wikidata</h2><div class="bar"></div>
+  <div class="cols c4" style="margin-bottom:40px">
+    <div class="col"><div class="n">01</div><div class="h">Estrazione</div><div class="d">query SELECT, con il riferimento all'opera citata (P248)</div></div>
+    <div class="col"><div class="n">02</div><div class="h">Lifting</div><div class="d">JSON → RDF, circa 127 mila triple</div></div>
+    <div class="col"><div class="n">03</div><div class="h">Mapping</div><div class="d">CONSTRUCT e tabelle: <code>wd:P22</code> → <code>myth:hasFather</code></div></div>
+    <div class="col"><div class="n">04</div><div class="h">Build</div><div class="d">ragionamento per fonte, TriG, file per Protégé</div></div>
+  </div>
+  <p>A mano solo lo schema, le tabelle di corrispondenza e l'elenco dei cicli</p>
 </section>
 
+<!-- 6 riferimento -->
 <section class="slide">
-  <h2>Dal riferimento al named graph</h2>
+  <div class="aura"><i class="b" style="width:900px;height:300px;left:150px;top:420px;transform:rotate(-6deg)"></i><i class="o" style="width:320px;height:240px;left:900px;top:440px"></i></div>
+  <h2>Dal riferimento al grafo</h2><div class="bar"></div>
+  <svg width="920" height="170" viewBox="0 0 920 170" aria-hidden="true" font-family="Poppins, Segoe UI, Arial" font-weight="300" style="margin-bottom:34px">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b9bcc4"/></marker></defs>
+    <g stroke="#b9bcc4" stroke-width="1.5" marker-end="url(#ar)"><line x1="160" y1="85" x2="240" y2="85"/><line x1="400" y1="85" x2="480" y2="85"/><line x1="640" y1="85" x2="720" y2="85"/></g>
+    <g font-size="13" fill="#7d828c" text-anchor="middle"><text x="200" y="72">cita</text><text x="440" y="72">scritta da</text><text x="680" y="72">diventa</text></g>
+    <circle cx="82" cy="85" r="74" fill="none" stroke="#fff" stroke-width="1.5"/><text x="82" y="80" text-anchor="middle" font-size="17" fill="#fff">padre di</text><text x="82" y="102" text-anchor="middle" font-size="17" fill="#fff">Afrodite</text>
+    <circle cx="320" cy="85" r="74" fill="none" stroke="#fff" stroke-width="1.5"/><text x="320" y="91" text-anchor="middle" font-size="17" font-style="italic" fill="#fff">Biblioteca</text>
+    <circle cx="560" cy="85" r="74" fill="none" stroke="#fff" stroke-width="1.5"/><text x="560" y="91" text-anchor="middle" font-size="17" fill="#fff">Apollodoro</text>
+    <circle cx="830" cy="85" r="82" fill="none" stroke="#d6b98f" stroke-width="2"/><text x="830" y="91" text-anchor="middle" font-size="16" font-family="JetBrains Mono, Consolas" fill="#e4cfae">g:apollodorus</text>
+  </svg>
   <ul>
     <li>Ogni affermazione può citare un'opera, ogni opera ha un autore, ogni autore è un grafo</li>
-    <li>Esempio: padre di Afrodite → <i>Biblioteca</i> → Apollodoro → <code>g:apollodorus</code></li>
     <li><code>g:wikidata</code> raccoglie tutte le affermazioni, con tutte le varianti</li>
   </ul>
 </section>
 
+<!-- 7 personaggi -->
 <section class="slide">
-  <h2>Selezione dei personaggi</h2>
+  <div class="aura"><i class="b" style="width:760px;height:300px;left:-100px;top:-80px;transform:rotate(-8deg)"></i><i class="o" style="width:320px;height:240px;left:1040px;top:540px"></i></div>
+  <h2>I personaggi</h2><div class="bar"></div>
+  <div class="cols c3" style="margin-bottom:46px">
+    <div class="stat"><div class="v">4.386</div><div class="l">su Wikidata</div></div>
+    <div class="stat"><div class="v">14</div><div class="l">protagonisti, 9 cicli</div></div>
+    <div class="stat"><div class="v">202</div><div class="l">nell'ontologia</div></div>
+  </div>
   <ul>
-    <li>4.386 personaggi greci con almeno una parentela su Wikidata</li>
-    <li>Si parte da 14 protagonisti di 9 cicli
-      <ul>
-        <li>Tebe, Atridi, Argo, Eracle, Atene, Troia, Odissea, Argonauti, Corinto</li>
-      </ul>
-    </li>
-    <li>Più genitori, coniugi, vittime, uccisori e figli noti (almeno 40 voci su Wikipedia)</li>
-    <li>Poi gli antenati, fino ai primordiali</li>
-    <li>Risultato: 202 personaggi</li>
+    <li>Tebe, Atridi, Argo, Eracle, Atene, Troia, Odissea, Argonauti, Corinto</li>
+    <li>Più genitori, coniugi, vittime, uccisori, figli noti (almeno 40 voci su Wikipedia), poi gli antenati fino ai primordiali</li>
   </ul>
 </section>
 
+<!-- 8 moduli -->
 <section class="slide">
-  <h2>L'ontologia: quattro moduli</h2>
+  <div class="aura"><i class="b" style="width:820px;height:280px;left:560px;top:430px;transform:rotate(-12deg)"></i><i class="o" style="width:300px;height:230px;left:1080px;top:330px"></i></div>
+  <h2>Quattro moduli</h2><div class="bar"></div>
   <table>
-    <tr><th>Modulo</th><th>Contenuto</th></tr>
     <tr><td><code>mythograph.ttl</code></td><td>classi, proprietà, classi definite, assiomi generali</td></tr>
-    <tr><td><code>constraints.ttl</code></td><td>vincoli dentro una fonte: un solo padre, una sola madre,<br>al massimo due genitori, un immortale non può essere ucciso</td></tr>
+    <tr><td><code>constraints.ttl</code></td><td>un solo padre, una sola madre, al massimo due genitori, un immortale non può essere ucciso</td></tr>
     <tr><td><code>rules.ttl</code></td><td>11 regole SWRL</td></tr>
     <tr><td><code>alignments.ttl</code></td><td>CIDOC CRM, FaBiO, FOAF, Dublin Core</td></tr>
   </table>
-  <p style="margin-top: 26px">Separati perché alcuni assiomi hanno senso solo dentro una fonte</p>
+  <p style="margin-top:22px">Separati perché alcuni assiomi hanno senso solo dentro una fonte</p>
 </section>
 
+<!-- 9 classi e proprietà -->
 <section class="slide">
-  <h2>Classi e proprietà</h2>
+  <div class="aura"><i class="b" style="width:700px;height:280px;left:700px;top:-80px;transform:rotate(12deg)"></i><i class="o" style="width:280px;height:220px;left:560px;top:-90px"></i></div>
+  <h2>Classi e proprietà</h2><div class="bar"></div>
   <ul>
-    <li><code>Character</code> partizionata in <code>Immortal</code> e <code>Mortal</code> (disgiunte)</li>
-    <li>Divinità, mortali, creature</li>
-    <li>Parentela: <code>hasParent</code> con l'inversa <code>hasChild</code>; <code>hasFather</code> e <code>hasMother</code> sottoproprietà</li>
+    <li><code>Character</code> partizionata in <code>Immortal</code> e <code>Mortal</code>, disgiunte</li>
+    <li><code>hasParent</code> con l'inversa <code>hasChild</code>; <code>hasFather</code> e <code>hasMother</code> sottoproprietà</li>
     <li><code>hasAncestor</code> transitiva, <code>hasSpouse</code> simmetrica</li>
-    <li>Catene di proprietà:
-      <ul>
-        <li>zii: <code>hasParent o hasSibling</code></li>
-        <li>dominio di un sovrano: <code>holdsTitle o titleOver</code></li>
-      </ul>
-    </li>
+    <li>Catene: zii <code>hasParent o hasSibling</code>, sovrano <code>holdsTitle o titleOver</code></li>
   </ul>
 </section>
 
+<!-- 10 classi definite -->
 <section class="slide">
-  <h2>Classi definite</h2>
-  <ul>
-    <li><code>Demigod</code> ≡ Mortal ⊓ ∃hasParent.Deity &nbsp;(Achille)</li>
-    <li><code>Hero</code> ≡ Mortal ⊓ ∃killed.Monster &nbsp;(Eracle, Perseo, Teseo)</li>
-    <li><code>Parricide</code> ≡ Character ⊓ ∃killedAncestor.Character &nbsp;(Edipo, Medea)</li>
-    <li><code>OedipalFigure</code> ≡ Parricide ⊓ ∃marriedAncestor.Character &nbsp;(Edipo)</li>
-    <li><code>Kinslayer</code>: le sottoclassi le deduce il ragionatore dalla gerarchia delle proprietà</li>
-  </ul>
+  <div class="aura"><i class="b" style="width:820px;height:300px;left:-140px;top:440px;transform:rotate(-6deg)"></i><i class="o" style="width:300px;height:230px;left:600px;top:560px"></i></div>
+  <h2>Classi definite</h2><div class="bar"></div>
+  <div class="dl"><span class="nm">Demigod</span><span class="f">≡ Mortal ⊓ ∃hasParent.Deity</span><span class="e">Achille</span></div>
+  <div class="dl"><span class="nm">Hero</span><span class="f">≡ Mortal ⊓ ∃killed.Monster</span><span class="e">Eracle, Perseo, Teseo</span></div>
+  <div class="dl"><span class="nm">Parricide</span><span class="f">≡ Character ⊓ ∃killedAncestor.Character</span><span class="e">Edipo, Medea</span></div>
+  <div class="dl"><span class="nm">OedipalFigure</span><span class="f">≡ Parricide ⊓ ∃marriedAncestor.Character</span><span class="e">Edipo</span></div>
 </section>
 
+<!-- 11 GCI -->
 <section class="slide">
-  <h2>Assiomi generali (GCI)</h2>
-  <ul>
-    <li>Padre e madre mortali → mortale
-      <ul><li>non l'inverso: Narciso, figlio di un dio fluviale e di una ninfa, è mortale</li></ul>
-    </li>
-    <li>Figli di Tifone o di Echidna → mostri
-      <ul><li>per Wikidata il Leone di Nemea e la Chimera sono animali mitici</li>
-          <li>senza questa regola Eracle non risulterebbe un eroe</li></ul>
-    </li>
-  </ul>
+  <div class="aura"><i class="b" style="width:860px;height:300px;left:420px;top:-100px;transform:rotate(6deg)"></i><i class="o" style="width:320px;height:240px;left:1060px;top:-40px"></i></div>
+  <h2>Assiomi generali</h2><div class="bar"></div>
+  <div class="cols c2">
+    <div class="col"><div class="n">01</div><div class="h">Padre e madre mortali → mortale</div><div class="d">Non l'inverso: Narciso, figlio di un dio fluviale e di una ninfa, è mortale</div></div>
+    <div class="col"><div class="n">02</div><div class="h">Figli di Tifone o di Echidna → mostri</div><div class="d">Per Wikidata il Leone di Nemea e la Chimera sono animali mitici: senza questa regola Eracle non sarebbe un eroe</div></div>
+  </div>
 </section>
 
+<!-- 12 SWRL -->
 <section class="slide">
-  <h2>Regole SWRL</h2>
-  <ul>
-    <li>OWL non lega due proprietà diverse sulla stessa coppia di individui</li>
-  </ul>
+  <div class="aura"><i class="b" style="width:760px;height:280px;left:520px;top:460px;transform:rotate(-14deg)"></i><i class="o" style="width:300px;height:230px;left:-60px;top:560px"></i></div>
+  <h2>Regole SWRL</h2><div class="bar"></div>
+  <p class="lead">OWL non lega due proprietà diverse sulla stessa coppia di individui.</p>
   <pre>killed(?x, ?y) ^ hasAncestor(?x, ?y) -> killedAncestor(?x, ?y)</pre>
   <ul>
-    <li>11 regole: padre e madre dal genere, fratelli (con <code>differentFrom</code>), zii e zie, delitti in famiglia, nozze tra consanguinei</li>
+    <li>11 regole: padre e madre dal genere, fratelli (<code>differentFrom</code>), zii e zie, delitti in famiglia, nozze tra consanguinei</li>
     <li>In Protégé le applica HermiT; nella pipeline sono tradotte in CONSTRUCT</li>
   </ul>
 </section>
 
+<!-- 13 ragionamento -->
 <section class="slide">
-  <h2>Ragionamento</h2>
-  <ul>
-    <li>Pipeline Python, per ogni fonte:
-      <ul>
-        <li>9 regole CONSTRUCT (RDFS e parte di OWL) + le 11 SWRL tradotte, fino al punto fisso</li>
-        <li>owlrl: profilo OWL 2 RL, violazioni dei vincoli</li>
-      </ul>
-    </li>
-    <li>Protégé: HermiT, OWL 2 DL
-      <ul>
-        <li>ragionamento per casi: (immortale o mortale) ∧ (immortale non ucciso) ⇒ chi è ucciso è mortale</li>
-      </ul>
-    </li>
-  </ul>
+  <div class="aura"><i class="b" style="width:880px;height:300px;left:200px;top:-110px;transform:rotate(4deg)"></i><i class="o" style="width:300px;height:230px;left:-80px;top:-60px"></i></div>
+  <h2>Il ragionamento</h2><div class="bar"></div>
+  <div class="cols c2" style="margin-bottom:40px">
+    <div class="col"><div class="k">Pipeline Python</div><div class="h">CONSTRUCT + SWRL tradotte</div><div class="d">9 regole RDFS e OWL, fino al punto fisso; poi owlrl (OWL 2 RL)</div></div>
+    <div class="col"><div class="k">Protégé</div><div class="h">HermiT, OWL 2 DL</div><div class="d">quello che OWL RL non sa fare</div></div>
+  </div>
+  <div class="box"><p style="margin:0;color:#fff">(immortale o mortale) ∧ (immortale non ucciso) ⇒ chi è ucciso è mortale</p></div>
 </section>
 
+<!-- 14 coerenza -->
 <section class="slide">
-  <h2>Coerenza</h2>
-  <ul>
-    <li>Nomi non unici: <code>owl:AllDifferent</code> sui personaggi di ogni fonte</li>
-    <li>Quarantena: affermazioni in conflitto nel grafo <code>conflicts/&lt;fonte&gt;</code>
-      <ul><li>Esiodo: Urano figlio di Gea e anche di Emera</li></ul>
-    </li>
-    <li>Fusione ingenua delle fonti antiche: inconsistente
-      <ul><li>Gea e Teti ricevono genitori diversi da autori diversi</li>
-          <li><code>mythograph-merged-naive.ttl</code> in Protégé</li></ul>
-    </li>
-  </ul>
+  <div class="aura"><i class="b" style="width:820px;height:300px;left:-60px;top:450px;transform:rotate(-10deg)"></i><i class="o" style="width:320px;height:240px;left:700px;top:520px"></i></div>
+  <h2>Coerenza</h2><div class="bar"></div>
+  <div class="cols c3" style="margin-bottom:36px">
+    <div class="col"><div class="n">01</div><div class="h">Nomi non unici</div><div class="d"><code>owl:AllDifferent</code> sui personaggi di ogni fonte</div></div>
+    <div class="col"><div class="n">02</div><div class="h">Quarantena</div><div class="d"><code>conflicts/&lt;fonte&gt;</code>: Esiodo, Urano figlio di Gea e anche di Emera</div></div>
+    <div class="col"><div class="n">03</div><div class="h">Fusione ingenua</div><div class="d">inconsistente: Gea e Teti ricevono genitori diversi da autori diversi</div></div>
+  </div>
+  <p>In Protégé: <code>mythograph-merged-naive.ttl</code></p>
 </section>
 
-<section class="slide">
-  <h2>Risultati</h2>
-  <p>Nel grafo con tutte le versioni: 11 semidei, 3 eroi, 6 mostri, 11 uccisori di consanguinei</p>
-  <table>
-    <tr><th>Personaggio</th><th>Wikidata</th><th>Ragionatore</th></tr>
-    <tr><td>Achille</td><td>figlio di Teti, morto a Troia</td><td>semidio</td></tr>
-    <tr><td>Cassifone</td><td>sposa e uccide Telemaco</td><td>uccisore di consanguinei</td></tr>
-    <tr><td>Zeus</td><td>sposo di Era, stessi genitori</td><td>nozze tra fratelli</td></tr>
-    <tr><td>Chimera</td><td>figlia di Tifone ed Echidna</td><td>mostro (GCI)</td></tr>
-  </table>
+<!-- 15 risultati -->
+<section class="slide center">
+  <div class="aura"><i class="b" style="width:860px;height:300px;left:220px;top:-120px;transform:rotate(-4deg)"></i><i class="o" style="width:320px;height:240px;left:980px;top:-60px"></i></div>
+  <h2>Risultati</h2><div class="bar"></div>
+  <div class="cols c4" style="margin-bottom:44px;width:100%">
+    <div class="stat"><div class="box"><div class="v">11</div></div><div class="l">semidei</div></div>
+    <div class="stat"><div class="box"><div class="v">3</div></div><div class="l">eroi</div></div>
+    <div class="stat"><div class="box"><div class="v">6</div></div><div class="l">mostri</div></div>
+    <div class="stat"><div class="box"><div class="v">11</div></div><div class="l">uccisori di consanguinei</div></div>
+  </div>
+  <p>Achille semidio · Cassifone sposa e uccide il fratellastro · Zeus sposa la sorella</p>
 </section>
 
+<!-- 16 Edipo -->
 <section class="slide">
-  <h2>Esempio: Edipo</h2>
-  <div class="two">
+  <div class="aura"><i class="b" style="width:820px;height:300px;left:500px;top:440px;transform:rotate(-14deg)"></i><i class="o" style="width:320px;height:240px;left:1060px;top:360px"></i></div>
+  <h2>Il parricidio di Edipo</h2><div class="bar"></div>
+  <div class="split">
     <div>
       <ul>
-        <li>Dati: Laio ucciso da Edipo, Laio padre di Edipo</li>
-        <li>OWL: inversa → <code>killed</code>; gerarchia → <code>hasAncestor</code></li>
+        <li>Dati: Laio ucciso da Edipo, Laio padre, Giocasta madre e moglie</li>
+        <li>OWL: l'inversa dà <code>killed</code>, la gerarchia <code>hasAncestor</code></li>
         <li>SWRL: <code>killedAncestor</code>, <code>marriedAncestor</code></li>
         <li>Classi: Parricide, OedipalFigure</li>
       </ul>
     </div>
-    <div><img src="edipo.png" alt="Oedipus in Protégé"></div>
+    <div style="flex:0 0 470px">
+      <svg width="470" height="250" viewBox="0 0 470 250" aria-hidden="true" font-family="Poppins, Segoe UI, Arial" font-weight="300">
+        <defs>
+          <marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
+          <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d6b98f"/></marker>
+        </defs>
+        <line x1="190" y1="112" x2="102" y2="112" stroke="#fff" stroke-width="1.5" marker-end="url(#w)"/>
+        <text x="146" y="98" text-anchor="middle" font-size="13" fill="#fff">hasFather</text>
+        <line x1="190" y1="142" x2="102" y2="142" stroke="#d6b98f" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#s)"/>
+        <text x="146" y="170" text-anchor="middle" font-size="13" fill="#d6b98f">killedAncestor</text>
+        <line x1="280" y1="112" x2="368" y2="112" stroke="#fff" stroke-width="1.5" marker-end="url(#w)"/>
+        <text x="324" y="82" text-anchor="middle" font-size="13" fill="#fff">hasMother</text>
+        <text x="324" y="98" text-anchor="middle" font-size="13" fill="#fff">hasSpouse</text>
+        <line x1="280" y1="142" x2="368" y2="142" stroke="#d6b98f" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#s)"/>
+        <text x="324" y="170" text-anchor="middle" font-size="13" fill="#d6b98f">marriedAncestor</text>
+        <circle cx="58" cy="127" r="42" fill="#000" stroke="#fff" stroke-width="1.5"/><text x="58" y="133" text-anchor="middle" font-size="16" fill="#fff">Laio</text>
+        <circle cx="235" cy="127" r="44" fill="#000" stroke="#d6b98f" stroke-width="2"/><text x="235" y="133" text-anchor="middle" font-size="16" fill="#e4cfae">Edipo</text>
+        <circle cx="412" cy="127" r="42" fill="#000" stroke="#fff" stroke-width="1.5"/><text x="412" y="133" text-anchor="middle" font-size="15" fill="#fff">Giocasta</text>
+        <line x1="120" y1="226" x2="148" y2="226" stroke="#fff" stroke-width="1.5"/><text x="156" y="231" font-size="13" fill="#7d828c">asserito</text>
+        <line x1="250" y1="226" x2="278" y2="226" stroke="#d6b98f" stroke-width="1.5" stroke-dasharray="6 5"/><text x="286" y="231" font-size="13" fill="#7d828c">dedotto</text>
+      </svg>
+    </div>
   </div>
 </section>
 
@@ -254,10 +340,9 @@
   const slides = [...document.querySelectorAll('.slide')];
   let i = 0;
   slides.forEach((s, k) => {
-    if (s.classList.contains('title')) return;
-    const f = document.createElement('div'); f.className = 'foot';
-    f.innerHTML = '<span>Salvatore Iurato - MythoGraph</span><span>' + (k + 1) + '</span>';
-    s.appendChild(f);
+    if (s.classList.contains('cover')) return;
+    const n = document.createElement('div'); n.className = 'num'; n.textContent = String(k + 1).padStart(2, '0') + ' / ' + slides.length; s.appendChild(n);
+    const b = document.createElement('div'); b.className = 'brand'; b.textContent = 'MythoGraph'; s.appendChild(b);
   });
   function fit() {
     const k = Math.min(innerWidth / 1280, innerHeight / 720);
